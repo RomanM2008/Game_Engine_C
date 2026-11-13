@@ -26,13 +26,13 @@ typedef struct
     int w, h;
     Uint32 *color;
     float *depth;
-    SDL_Texture *texture;
 } FrameBuffer;
 
 typedef struct
 {
     SDL_Window *window;
     SDL_Renderer *renderer;
+    SDL_Texture *frame_texture;
     FrameBuffer fb;
     Timer timer;
     FpsCounter fps_counter;
@@ -54,8 +54,7 @@ static void draw_test_gradient(FrameBuffer *fb)
     }
 }
 
-static int framebuffer_init(FrameBuffer *fb, SDL_Renderer *renderer,
-                            int w, int h)
+static int framebuffer_init(FrameBuffer *fb, int w, int h)
 {
     int is_valid;
 
@@ -78,16 +77,7 @@ static int framebuffer_init(FrameBuffer *fb, SDL_Renderer *renderer,
             is_valid = 0;
         }
     }
-    if (is_valid)
-    {
-        fb->texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
-                                        SDL_TEXTUREACCESS_STREAMING, w, h);
-        if (!fb->texture)
-        {
-            printf("Could not create framebuffer texture! SDL_Error: %s\n", SDL_GetError());
-            is_valid = 0;
-        }
-    }
+
     return is_valid;
 }
 
@@ -110,10 +100,8 @@ static void framebuffer_clear(FrameBuffer *fb, Uint32 clear_color, float clear_d
 
 static void framebuffer_shutdown(FrameBuffer *fb)
 {
-    if (fb->texture) SDL_DestroyTexture(fb->texture);
     free(fb->color);
     free(fb->depth);
-    fb->texture = NULL;
     fb->color = NULL;
     fb->depth = NULL;
 }
@@ -157,7 +145,7 @@ static int app_init(App *app)
     if (is_valid)
     {
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
-        if (!framebuffer_init(&app->fb, app->renderer, INIT_RENDER_WIDTH, INIT_RENDER_HEIGHT))
+        if (!framebuffer_init(&app->fb, INIT_RENDER_WIDTH, INIT_RENDER_HEIGHT))
         {
             printf("Could not initialize framebuffer!\n");
             is_valid = 0;
@@ -165,6 +153,20 @@ static int app_init(App *app)
         else
         {
             SDL_RenderSetLogicalSize(app->renderer, app->fb.w, app->fb.h);
+        }
+    }
+
+    if (is_valid)
+    {
+        app->frame_texture = SDL_CreateTexture(app->renderer,
+                                               SDL_PIXELFORMAT_ARGB8888,
+                                               SDL_TEXTUREACCESS_STREAMING,
+                                               app->fb.w, app->fb.h);
+
+        if (!app->frame_texture)
+        {
+            printf("Could not create frame texture! SDL_Error: %s\n", SDL_GetError());
+            is_valid = 0;
         }
     }
 
@@ -182,6 +184,7 @@ static void app_shutdown(App *app)
     framebuffer_shutdown(&app->fb);
     if (app->renderer) SDL_DestroyRenderer(app->renderer);
     if (app->window) SDL_DestroyWindow(app->window);
+    if (app->frame_texture) SDL_DestroyTexture(app->frame_texture);
     SDL_Quit();
 }
 
@@ -207,10 +210,10 @@ static void app_draw_scene(FrameBuffer *fb)
 
 static void app_present(const App *app)
 {
-    SDL_UpdateTexture(app->fb.texture, NULL, app->fb.color,
+    SDL_UpdateTexture(app->frame_texture, NULL, app->fb.color,
                       app->fb.w * (int)sizeof(Uint32));
     SDL_RenderClear(app->renderer);
-    SDL_RenderCopy(app->renderer, app->fb.texture, NULL, NULL);
+    SDL_RenderCopy(app->renderer, app->frame_texture, NULL, NULL);
     SDL_RenderPresent(app->renderer);
 }
 
