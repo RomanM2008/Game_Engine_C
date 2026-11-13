@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
 #include <math.h>
 #include <SDL.h>
 
@@ -15,24 +14,96 @@
 #define MAX_DELTA_TIME 0.1f        // seconds, clamp to avoid big jumps after a pause
 #define FPS_UPDATE_INTERVAL 0.5    // seconds between window title updates
 
-// *_init returns 1 if SUCCESS and 0 if FAIL
+/* int *_init returns 1 if SUCCESS and 0 if FAIL
+   void *_init cannot fail
+   *_shutdown is always void. It can deal with partly created object
+*/
 
 typedef struct
 {
     int w, h;
-    uint32_t *color;
+    Uint32 *color;
     float *depth;
     SDL_Texture *texture;
 } FrameBuffer;
 
 typedef struct
 {
+    Uint64 previous_counter;
+    float game_delta_time;
+    float real_delta_time;
+    double freq;
+} Timer;
+
+typedef struct
+{
+    float fps;
+    double elapsed_time;
+    int frames;
+} FpsCounter;
+
+typedef struct
+{
     SDL_Window *window;
     SDL_Renderer *renderer;
     FrameBuffer fb;
+    Timer timer;
+    FpsCounter fps_counter;
     int running;
 } App;
 
+static void fps_counter_init(FpsCounter *fps_counter)
+{
+    fps_counter->fps = 0.0f;
+    fps_counter->elapsed_time = 0.0;
+    fps_counter->frames = 0;
+}
+
+static void timer_init(Timer *timer)
+{
+    timer->previous_counter = SDL_GetPerformanceCounter();
+    timer->freq = (double) SDL_GetPerformanceFrequency();
+    timer->game_delta_time = 0.0f;
+    timer->real_delta_time = 0.0f;
+}
+
+static void timer_tick(Timer *timer)
+{
+    Uint64 current_counter;
+    double delta_time_double;
+
+    current_counter = SDL_GetPerformanceCounter();
+    delta_time_double = (double)(current_counter - timer->previous_counter) /
+                        timer->freq;
+    timer->previous_counter = current_counter;
+    timer->real_delta_time = (float)delta_time_double;
+    timer->game_delta_time = timer->real_delta_time;
+
+    if (timer->game_delta_time > MAX_DELTA_TIME)
+    {
+        timer->game_delta_time = MAX_DELTA_TIME;
+    }
+}
+
+static int fps_counter_update(FpsCounter *fps_counter, float delta_time)
+{
+    int should_update;
+
+    should_update = 0;
+
+    fps_counter->elapsed_time += (double)delta_time;
+    fps_counter->frames++;
+
+    if (fps_counter->elapsed_time > FPS_UPDATE_INTERVAL)
+    {
+        fps_counter->fps = (float)((double)fps_counter->frames / fps_counter->elapsed_time);
+        fps_counter->frames = 0;
+        fps_counter->elapsed_time = 0.0;
+        should_update = 1;
+    }
+
+    return should_update;
+}
 
 static void draw_test_gradient(FrameBuffer *fb)
 {
@@ -43,8 +114,8 @@ static void draw_test_gradient(FrameBuffer *fb)
         for (x = 0; x < fb->w; x++)
         {
             fb->color[y * fb->w + x] = FB_COLOR_ALPHA
-                | ((uint32_t)(x * 255 / fb->w) << 16)
-                | ((uint32_t)(y * 255 / fb->h) << 8);
+                | ((Uint32)(x * 255 / fb->w) << 16)
+                | ((Uint32)(y * 255 / fb->h) << 8);
         }
     }
 }
@@ -163,6 +234,12 @@ static int app_init(App *app)
         }
     }
 
+    if (is_valid)
+    {
+        timer_init(&app->timer);
+        fps_counter_init(&app->fps_counter);
+    }
+
     return is_valid;
 }
 
@@ -194,7 +271,7 @@ static void app_draw_scene(FrameBuffer *fb)
     draw_test_gradient(fb);
 }
 
-static void app_present(App *app)
+static void app_present(const App *app)
 {
     SDL_UpdateTexture(app->fb.texture, NULL, app->fb.color,
                       app->fb.w * (int)sizeof(uint32_t));
@@ -203,14 +280,45 @@ static void app_present(App *app)
     SDL_RenderPresent(app->renderer);
 }
 
+static void app_set_title(const App *app, float fps)
+{
+    char title[64];
+
+    snprintf(title, sizeof(title), "DOOM-Shooter | %.0f FPS", fps);
+    SDL_SetWindowTitle(app->window, title);
+}
+
+static void app_update(App *app, float delta_time)
+{
+    (void)app;
+    (void)delta_time;
+}
+
+static void app_run(App *app)
+{
+    app->running = 1;
+
+    while (app->running)
+    {
+        timer_tick(&app->timer);
+
+        app_handle_events(app);
+
+        app_update(app, app->timer.game_delta_time);
+
+        app_draw_scene(&app->fb);
+        app_present(app);
+
+        if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))
+        {
+            app_set_title(app, app->fps_counter.fps);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     App app;
-    Uint64 current_counter, previous_counter;
-    float delta_time;
-    double fps_timer;
-    int fps_frames;
-    char title[64];
 
     (void) argc;
     (void) argv;
@@ -218,39 +326,7 @@ int main(int argc, char **argv)
 
     if (app_init(&app))
     {
-        app.running = 1;
-        fps_timer = 0.0;
-        fps_frames = 0;
-        previous_counter = SDL_GetPerformanceCounter();
-
-        while (app.running)
-        {
-            current_counter = SDL_GetPerformanceCounter();
-            delta_time = (float)(current_counter - previous_counter) /
-                         (float)SDL_GetPerformanceFrequency();
-            previous_counter = current_counter;
-
-            if (delta_time > MAX_DELTA_TIME)
-            {
-                delta_time = MAX_DELTA_TIME;
-            }
-
-            app_handle_events(&app);
-
-            app_draw_scene(&app.fb);
-            app_present(&app);
-
-            fps_timer += delta_time;
-            fps_frames++;
-            if (fps_timer > FPS_UPDATE_INTERVAL)
-            {
-                snprintf(title, sizeof(title), "DOOM-Shooter | %.0f FPS",
-                         fps_frames / fps_timer);
-                SDL_SetWindowTitle(app.window, title);
-                fps_timer = 0.0;
-                fps_frames = 0;
-            }
-        }
+        app_run(&app);
     }
 
     app_shutdown(&app);
