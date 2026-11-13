@@ -1,32 +1,21 @@
 #include "timer.h"
 #include "fps_counter.h"
+#include "framebuffer.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <math.h>
 #include <SDL.h>
 
 #define INIT_WIDTH 1280
 #define INIT_HEIGHT 720
 #define INIT_RENDER_WIDTH 640
 #define INIT_RENDER_HEIGHT 360
-#define FB_CLEAR_COLOR 0xFF000000u // format ARGB
-#define FB_CLEAR_DEPTH INFINITY    // lower values are closer to the camera, while higher values are further away
-#define FB_COLOR_ALPHA 0xFF000000u
 
 /*
     int *_init returns 1 if SUCCESS and 0 if FAIL
     void *_init cannot fail
     *_shutdown is always void. It can deal with partly created object
 */
-
-typedef struct
-{
-    int w, h;
-    Uint32 *color;
-    float *depth;
-} FrameBuffer;
 
 typedef struct
 {
@@ -48,62 +37,10 @@ static void draw_test_gradient(FrameBuffer *fb)
         for (x = 0; x < fb->w; x++)
         {
             fb->color[y * fb->w + x] = FB_COLOR_ALPHA
-                | ((Uint32)(x * 255 / fb->w) << 16)
-                | ((Uint32)(y * 255 / fb->h) << 8);
+                | ((uint32_t)(x * 255 / fb->w) << 16)
+                | ((uint32_t)(y * 255 / fb->h) << 8);
         }
     }
-}
-
-static int framebuffer_init(FrameBuffer *fb, int w, int h)
-{
-    int is_valid;
-
-    is_valid = 1;
-
-    fb->w = w;
-    fb->h = h;
-    fb->color = malloc((size_t)w * h * sizeof(Uint32));
-    if (!fb->color)
-    {
-        printf("Could not allocate framebuffer memory for color!\n");
-        is_valid = 0;
-    }
-    if (is_valid)
-    {
-        fb->depth = malloc((size_t)w * h * sizeof(float));
-        if (!fb->depth)
-        {
-            printf("Could not allocate framebuffer memory for depth!\n");
-            is_valid = 0;
-        }
-    }
-
-    return is_valid;
-}
-
-static void framebuffer_clear(FrameBuffer *fb, Uint32 clear_color, float clear_depth)
-{
-    int size, i;
-
-    size = fb->w * fb->h;
-
-    for (i = 0; i < size; i++)
-    {
-        fb->color[i] = clear_color;
-    }
-
-    for (i = 0; i < size; i++)
-    {
-        fb->depth[i] = clear_depth;
-    }
-}
-
-static void framebuffer_shutdown(FrameBuffer *fb)
-{
-    free(fb->color);
-    free(fb->depth);
-    fb->color = NULL;
-    fb->depth = NULL;
 }
 
 static int app_init(App *app)
@@ -211,7 +148,7 @@ static void app_draw_scene(FrameBuffer *fb)
 static void app_present(const App *app)
 {
     SDL_UpdateTexture(app->frame_texture, NULL, app->fb.color,
-                      app->fb.w * (int)sizeof(Uint32));
+                      app->fb.w * (int)sizeof(uint32_t));
     SDL_RenderClear(app->renderer);
     SDL_RenderCopy(app->renderer, app->frame_texture, NULL, NULL);
     SDL_RenderPresent(app->renderer);

@@ -11,7 +11,9 @@ add_executable(Shooter
         timer.h
         timer.c
         fps_counter.h
-        fps_counter.c)
+        fps_counter.c
+        framebuffer.h
+        framebuffer.c)
 
 target_include_directories(Shooter PRIVATE ${SDL2_INCLUDE_DIRS})
 
