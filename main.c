@@ -1,3 +1,6 @@
+#include "timer.h"
+#include "fps_counter.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,12 +14,11 @@
 #define FB_CLEAR_COLOR 0xFF000000u // format ARGB
 #define FB_CLEAR_DEPTH INFINITY    // lower values are closer to the camera, while higher values are further away
 #define FB_COLOR_ALPHA 0xFF000000u
-#define MAX_DELTA_TIME 0.1f        // seconds, clamp to avoid big jumps after a pause
-#define FPS_UPDATE_INTERVAL 0.5    // seconds between window title updates
 
-/* int *_init returns 1 if SUCCESS and 0 if FAIL
-   void *_init cannot fail
-   *_shutdown is always void. It can deal with partly created object
+/*
+    int *_init returns 1 if SUCCESS and 0 if FAIL
+    void *_init cannot fail
+    *_shutdown is always void. It can deal with partly created object
 */
 
 typedef struct
@@ -29,21 +31,6 @@ typedef struct
 
 typedef struct
 {
-    Uint64 previous_counter;
-    float game_delta_time;
-    float real_delta_time;
-    double freq;
-} Timer;
-
-typedef struct
-{
-    float fps;
-    double elapsed_time;
-    int frames;
-} FpsCounter;
-
-typedef struct
-{
     SDL_Window *window;
     SDL_Renderer *renderer;
     FrameBuffer fb;
@@ -51,59 +38,6 @@ typedef struct
     FpsCounter fps_counter;
     int running;
 } App;
-
-static void fps_counter_init(FpsCounter *fps_counter)
-{
-    fps_counter->fps = 0.0f;
-    fps_counter->elapsed_time = 0.0;
-    fps_counter->frames = 0;
-}
-
-static void timer_init(Timer *timer)
-{
-    timer->previous_counter = SDL_GetPerformanceCounter();
-    timer->freq = (double) SDL_GetPerformanceFrequency();
-    timer->game_delta_time = 0.0f;
-    timer->real_delta_time = 0.0f;
-}
-
-static void timer_tick(Timer *timer)
-{
-    Uint64 current_counter;
-    double delta_time_double;
-
-    current_counter = SDL_GetPerformanceCounter();
-    delta_time_double = (double)(current_counter - timer->previous_counter) /
-                        timer->freq;
-    timer->previous_counter = current_counter;
-    timer->real_delta_time = (float)delta_time_double;
-    timer->game_delta_time = timer->real_delta_time;
-
-    if (timer->game_delta_time > MAX_DELTA_TIME)
-    {
-        timer->game_delta_time = MAX_DELTA_TIME;
-    }
-}
-
-static int fps_counter_update(FpsCounter *fps_counter, float delta_time)
-{
-    int should_update;
-
-    should_update = 0;
-
-    fps_counter->elapsed_time += (double)delta_time;
-    fps_counter->frames++;
-
-    if (fps_counter->elapsed_time > FPS_UPDATE_INTERVAL)
-    {
-        fps_counter->fps = (float)((double)fps_counter->frames / fps_counter->elapsed_time);
-        fps_counter->frames = 0;
-        fps_counter->elapsed_time = 0.0;
-        should_update = 1;
-    }
-
-    return should_update;
-}
 
 static void draw_test_gradient(FrameBuffer *fb)
 {
@@ -129,7 +63,7 @@ static int framebuffer_init(FrameBuffer *fb, SDL_Renderer *renderer,
 
     fb->w = w;
     fb->h = h;
-    fb->color = malloc((size_t)w * h * sizeof(uint32_t));
+    fb->color = malloc((size_t)w * h * sizeof(Uint32));
     if (!fb->color)
     {
         printf("Could not allocate framebuffer memory for color!\n");
@@ -157,7 +91,7 @@ static int framebuffer_init(FrameBuffer *fb, SDL_Renderer *renderer,
     return is_valid;
 }
 
-static void framebuffer_clear(FrameBuffer *fb, uint32_t clear_color, float clear_depth)
+static void framebuffer_clear(FrameBuffer *fb, Uint32 clear_color, float clear_depth)
 {
     int size, i;
 
@@ -274,7 +208,7 @@ static void app_draw_scene(FrameBuffer *fb)
 static void app_present(const App *app)
 {
     SDL_UpdateTexture(app->fb.texture, NULL, app->fb.color,
-                      app->fb.w * (int)sizeof(uint32_t));
+                      app->fb.w * (int)sizeof(Uint32));
     SDL_RenderClear(app->renderer);
     SDL_RenderCopy(app->renderer, app->fb.texture, NULL, NULL);
     SDL_RenderPresent(app->renderer);
