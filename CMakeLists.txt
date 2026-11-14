@@ -15,7 +15,9 @@ add_executable(Shooter
         src/framebuffer.h
         src/framebuffer.c
         src/app.h
-        src/app.c)
+        src/app.c
+        src/vector.h
+        src/vector.c)
 
 target_include_directories(Shooter PRIVATE ${SDL2_INCLUDE_DIRS})
 
