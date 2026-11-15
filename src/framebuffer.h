@@ -19,3 +19,8 @@ int framebuffer_init(FrameBuffer *fb, int w, int h);
 void framebuffer_clear(FrameBuffer *fb, uint32_t clear_color, float clear_depth);
 
 void framebuffer_shutdown(FrameBuffer *fb);
+
+// -1 < x < w and -1 < y < h pixels outside the frame are ignored
+// (0; 0) locates in the left top corner, so y axis is pointed down and x is pointed right
+// color should be in ARGB format
+void framebuffer_put_pixel(FrameBuffer *fb, int x, int y, uint32_t color);

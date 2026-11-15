@@ -56,3 +56,11 @@ void framebuffer_shutdown(FrameBuffer *fb)
     fb->w = 0;
     fb->h = 0;
 }
+
+void framebuffer_put_pixel(FrameBuffer *fb, int x, int y, uint32_t color)
+{
+    if (x > -1 && x < fb->w && y > -1 && y < fb->h)
+    {
+        fb->color[y * fb->w + x] = color;
+    }
+}
