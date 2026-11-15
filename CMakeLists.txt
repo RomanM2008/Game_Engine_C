@@ -19,7 +19,9 @@ add_executable(Shooter
         src/vector.h
         src/vector.c
         src/matrix4.h
-        src/matrix4.c)
+        src/matrix4.c
+        src/raster.h
+        src/raster.c)
 
 target_include_directories(Shooter PRIVATE ${SDL2_INCLUDE_DIRS})
 
