@@ -1,5 +1,6 @@
 #include "raster.h"
 #include "framebuffer.h"
+#include "color.h"
 
 #include <math.h>
 
@@ -18,9 +19,20 @@ static float raster_edge(Vector2 a, Vector2 b, Vector2 p)
 
 void raster_fill_triangle(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2, uint32_t color)
 {
+    raster_fill_triangle_gradient(fb, v0, v1, v2, color, color, color);
+}
+
+void raster_fill_triangle_gradient(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2,
+                                   uint32_t color0, uint32_t color1, uint32_t color2)
+{
     Vector2 p;
+    Vector3 c0, c1, c2;
+    Vector3 c0_scaled, c1_scaled, c2_scaled;
+    Vector3 interpolated_color;
+    uint32_t interpolated_color_packed;
     float area, w0, w1, w2;
     float raw_max_x, raw_max_y, raw_min_x, raw_min_y;
+    float area_inv;
     int max_x, max_y, min_x, min_y;
     int x, y;
 
@@ -28,6 +40,12 @@ void raster_fill_triangle(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2, u
 
     if (fabsf(area) > MIN_TRIANGLE_AREA)
     {
+        area_inv = 1.0f / area;
+
+        c0 = color_unpack(color0);
+        c1 = color_unpack(color1);
+        c2 = color_unpack(color2);
+
         raw_min_x = floorf(fminf(v0.x, fminf(v1.x, v2.x)));
         raw_max_x = ceilf(fmaxf(v0.x, fmaxf(v1.x, v2.x)));
         raw_min_y = floorf(fminf(v0.y, fminf(v1.y, v2.y)));
@@ -44,13 +62,22 @@ void raster_fill_triangle(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2, u
             {
                 p = vector2_make((float)x + 0.5f, (float)y + 0.5f);
 
-                w0 = raster_edge(v1, v2, p) / area;
-                w1 = raster_edge(v2, v0, p) / area;
-                w2 = raster_edge(v0, v1, p) / area;
+                w0 = raster_edge(v1, v2, p) * area_inv;
+                w1 = raster_edge(v2, v0, p) * area_inv;
+                w2 = raster_edge(v0, v1, p) * area_inv;
 
                 if (w0 >= 0.0f && w1 >= 0.0f && w2 >= 0.0f)
                 {
-                    framebuffer_put_pixel(fb, x, y, color);
+                    c0_scaled = vector3_scale(c0, w0);
+                    c1_scaled = vector3_scale(c1, w1);
+                    c2_scaled = vector3_scale(c2, w2);
+
+                    interpolated_color = vector3_add(
+                        c0_scaled,
+                        vector3_add(c1_scaled, c2_scaled));
+                    interpolated_color_packed = color_pack(interpolated_color);
+
+                    framebuffer_put_pixel(fb, x, y, interpolated_color_packed);
                 }
             }
         }
