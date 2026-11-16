@@ -16,6 +16,13 @@ typedef struct
 
 RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t color);
 
+// clip coords, w > 0, there is no checks, inv_w that is 1/w
+// x and y can be out of the screen they are just ignored
+// returns in pixels, (0, 0) is top left, y goes down
+// z in result is NDC and less is closer
+// width and height are in px, color doesn't changed
+RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color);
+
 void raster_draw_triangle(struct FrameBuffer *fb, RasterVertex v0, RasterVertex v1, RasterVertex v2);
 
 void raster_fill_triangle(struct FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2, uint32_t color);

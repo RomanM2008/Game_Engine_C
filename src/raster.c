@@ -29,6 +29,29 @@ RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t
     return vertex;
 }
 
+RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color)
+{
+    RasterVertex vertex;
+    Vector2 position;
+    float inv_w;
+    float ndc_x, ndc_y, ndc_z;
+    float screen_x, screen_y;
+
+    inv_w = 1.0f / clip.w;
+
+    ndc_x = clip.x * inv_w;
+    ndc_y = clip.y * inv_w;
+    ndc_z = clip.z * inv_w;
+
+    screen_x = (ndc_x + 1.0f) * 0.5f * (float)width;
+    screen_y = (1.0f - ndc_y) * 0.5f * (float)height;
+
+    position = vector2_make(screen_x, screen_y);
+    vertex = raster_vertex_make(position, ndc_z, inv_w, color);
+
+    return vertex;
+}
+
 void raster_draw_triangle(FrameBuffer *fb, RasterVertex v0, RasterVertex v1, RasterVertex v2)
 {
     Vector2 p;
