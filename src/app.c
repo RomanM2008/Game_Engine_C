@@ -104,27 +104,6 @@ static void app_handle_events(App *app)
     }
 }
 
-static void draw_test_gradient(FrameBuffer *fb)
-{
-    int x, y;
-
-    for (y = 0; y < fb->h; y++)
-    {
-        for (x = 0; x < fb->w; x++)
-        {
-            fb->color[y * fb->w + x] = FB_COLOR_ALPHA
-                | ((uint32_t)(x * 255 / fb->w) << 16)
-                | ((uint32_t)(y * 255 / fb->h) << 8);
-        }
-    }
-}
-
-static void app_draw_scene(FrameBuffer *fb)
-{
-    framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
-    draw_test_gradient(fb);
-}
-
 static void app_present(const App *app)
 {
     SDL_UpdateTexture(app->frame_texture, NULL, app->fb.color,
@@ -160,7 +139,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        app_draw_scene(&app->fb);
+        draw_scene(&app->fb);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))

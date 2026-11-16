@@ -3,6 +3,7 @@
 #include "timer.h"
 #include "framebuffer.h"
 #include "fps_counter.h"
+#include "draw.h"
 
 typedef struct
 {
