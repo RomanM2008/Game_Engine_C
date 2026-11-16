@@ -7,7 +7,7 @@
 #define FB_CLEAR_DEPTH INFINITY    // lower values are closer to the camera, while higher values are further away
 #define FB_COLOR_ALPHA 0xFF000000u
 
-typedef struct
+typedef struct FrameBuffer
 {
     int w, h;
     uint32_t *color;

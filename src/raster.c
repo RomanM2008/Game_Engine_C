@@ -17,6 +17,18 @@ static float raster_edge(Vector2 a, Vector2 b, Vector2 p)
     return edge_value;
 }
 
+RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t color)
+{
+    RasterVertex vertex;
+
+    vertex.position = position;
+    vertex.z = z;
+    vertex.inv_w = inv_w;
+    vertex.color = color;
+
+    return vertex;
+}
+
 void raster_fill_triangle(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2, uint32_t color)
 {
     raster_fill_triangle_gradient(fb, v0, v1, v2, color, color, color);
