@@ -64,3 +64,24 @@ void framebuffer_put_pixel(FrameBuffer *fb, int x, int y, uint32_t color)
         fb->color[y * fb->w + x] = color;
     }
 }
+
+int framebuffer_depth_test_set(FrameBuffer *fb, int x, int y, float z)
+{
+    int is_valid;
+    int index;
+
+    is_valid = 0;
+
+    if (x > -1 && x < fb->w && y > -1 && y < fb->h)
+    {
+        index = y * fb->w + x;
+
+        if (z < fb->depth[index])
+        {
+            fb->depth[index] = z;
+            is_valid = 1;
+        }
+    }
+
+    return is_valid;
+}

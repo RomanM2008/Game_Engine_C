@@ -24,3 +24,12 @@ void framebuffer_shutdown(FrameBuffer *fb);
 // (0; 0) locates in the left top corner, so y axis is pointed down and x is pointed right
 // color should be in ARGB format
 void framebuffer_put_pixel(FrameBuffer *fb, int x, int y, uint32_t color);
+
+// pixel passes the test only if z < depth and if 1 framebuffers depth is rewritten with z
+// if the pixel is out of the screen then the function returns 0 and ignores it
+// 1 means that the pixel must be drawn
+
+// 1 means that pixel must be drawn, 0 mustn't, the function doesn't work with color
+// if the pixel is out of the screen, the function returns 0
+// if 1, framebuffer's depth is rewritten with z
+int framebuffer_depth_test_set(FrameBuffer *fb, int x, int y, float z);
