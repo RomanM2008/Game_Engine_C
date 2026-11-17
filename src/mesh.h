@@ -39,3 +39,10 @@ int mesh_add_vertex(Mesh *mesh, Vector3 position);
 // triangle's vertices are taken ccw
 // mesh must be initialized
 int mesh_add_triangle(Mesh *mesh, int a, int b, int c, uint32_t color);
+
+// half_size must be > 0 for all axis
+// mesh must be initialized
+// every face has 4 vertices so there is 24 vertices for all box
+// returns 1 if success and 0 if fails (mesh must be shutdown after)
+// colors has 6 colors in ARGB in this order (+z -z +x -x +y -y)
+int mesh_add_box(Mesh *mesh, Vector3 center, Vector3 half_size, const uint32_t colors[6]);

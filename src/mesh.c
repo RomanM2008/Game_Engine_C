@@ -76,6 +76,35 @@ static int mesh_is_vertex_index(const Mesh *mesh, int index)
     return is_valid;
 }
 
+// vertices are taken ccw
+// returns 1 or 0, if 0, in the vertices array can be left processed vertices
+static int mesh_add_quad(Mesh *mesh, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, uint32_t color)
+{
+    int i0, i1, i2, i3;
+    int t0, t1;
+    int is_valid;
+
+    is_valid = 0;
+
+    i0 = mesh_add_vertex(mesh, p0);
+    i1 = mesh_add_vertex(mesh, p1);
+    i2 = mesh_add_vertex(mesh, p2);
+    i3 = mesh_add_vertex(mesh, p3);
+
+    if (i0 != -1 && i1 != -1 && i2 != -1 && i3 != -1)
+    {
+        t0 = mesh_add_triangle(mesh, i0, i1, i2, color);
+        t1 = mesh_add_triangle(mesh, i0, i2, i3, color);
+
+        if (t0 != -1 && t1 != -1)
+        {
+            is_valid = 1;
+        }
+    }
+
+    return is_valid;
+}
+
 void mesh_shutdown(Mesh *mesh)
 {
     if (mesh != NULL)
@@ -175,4 +204,57 @@ int mesh_add_triangle(Mesh *mesh, int a, int b, int c, uint32_t color)
     }
 
     return index;
+}
+
+int mesh_add_box(Mesh *mesh, Vector3 center, Vector3 half_size, const uint32_t colors[6])
+{
+    Vector3 corners[8];
+    float x, y, z;
+    int i, is_valid;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (i & 1)
+            x = center.x + half_size.x;
+        else
+            x = center.x - half_size.x;
+
+        if (i & 2)
+            y = center.y + half_size.y;
+        else
+            y = center.y - half_size.y;
+
+        if (i & 4)
+            z = center.z + half_size.z;
+        else
+            z = center.z - half_size.z;
+
+        corners[i] = vector3_make(x, y, z);
+    }
+
+    // +z
+    is_valid = mesh_add_quad(
+        mesh, corners[4], corners[5], corners[7], corners[6], colors[0]);
+
+    // -z
+    is_valid = is_valid && mesh_add_quad(
+        mesh, corners[1], corners[0], corners[2], corners[3], colors[1]);
+
+    // +x
+    is_valid = is_valid && mesh_add_quad(
+        mesh, corners[5], corners[1], corners[3], corners[7], colors[2]);
+
+    // -x
+    is_valid = is_valid && mesh_add_quad(
+        mesh, corners[0], corners[4], corners[6], corners[2], colors[3]);
+
+    // +y
+    is_valid = is_valid && mesh_add_quad(
+        mesh, corners[6], corners[7], corners[3], corners[2], colors[4]);
+
+    // -y
+    is_valid = is_valid && mesh_add_quad(
+        mesh, corners[0], corners[1], corners[5], corners[4], colors[5]);
+
+    return is_valid;
 }
