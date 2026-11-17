@@ -1,5 +1,7 @@
 #include "app.h"
 
+#include "draw.h"
+
 #include <stdio.h>
 #include <SDL.h>
 
@@ -7,6 +9,43 @@
 #define INIT_HEIGHT 720
 #define INIT_RENDER_WIDTH 640
 #define INIT_RENDER_HEIGHT 360
+
+// returns 1 if success and 0 if fails
+// app must be after memset
+static int app_build_test_cube(App *app)
+{
+    uint32_t colors[6];
+    Vector3 center;
+    Vector3 half_size;
+    int is_valid;
+
+    is_valid = 1;
+
+    if (mesh_init(&app->mesh))
+    {
+        colors[0] = 0xFFFF0000u;
+        colors[1] = 0xFF00FF00u;
+        colors[2] = 0xFF0000FFu;
+        colors[3] = 0xFFFFFF00u;
+        colors[4] = 0xFFFF00FFu;
+        colors[5] = 0xFF00FFFFu;
+
+        center = vector3_make(0.0f, 0.0f, 0.0f);
+        half_size = vector3_make(1.0f, 1.0f, 1.0f);
+
+        if (!mesh_add_box(&app->mesh, center, half_size, colors))
+        {
+            printf("Couldn't create box!\n");
+            is_valid = 0;
+        }
+    }
+    else
+    {
+        is_valid = 0;
+    }
+
+    return is_valid;
+}
 
 int app_init(App *app)
 {
@@ -76,6 +115,8 @@ int app_init(App *app)
     {
         timer_init(&app->timer);
         fps_counter_init(&app->fps_counter);
+
+        is_valid = app_build_test_cube(app);
     }
 
     return is_valid;

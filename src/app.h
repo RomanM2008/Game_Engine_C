@@ -3,7 +3,7 @@
 #include "timer.h"
 #include "framebuffer.h"
 #include "fps_counter.h"
-#include "draw.h"
+#include "mesh.h"
 
 typedef struct
 {
@@ -13,6 +13,7 @@ typedef struct
     FrameBuffer fb;
     Timer timer;
     FpsCounter fps_counter;
+    Mesh mesh;
     int running;
 } App;
 
