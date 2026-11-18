@@ -31,3 +31,7 @@ void raster_fill_triangle(struct FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector
 // colors are in ARGB
 void raster_fill_triangle_gradient(struct FrameBuffer *fb, Vector2 v0, Vector2 v1, Vector2 v2,
                                    uint32_t color0, uint32_t color1, uint32_t color2);
+
+// returns twice the signed area of triangle (a, b, p). Positive when p
+// is on the left of ab in a y-up system, zero when p lies on the line
+float raster_triangle_area(Vector2 a, Vector2 b, Vector2 c);

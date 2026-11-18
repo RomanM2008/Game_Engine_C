@@ -6,9 +6,7 @@
 
 #define MIN_TRIANGLE_AREA 1e-6f
 
-// returns twice the signed area of triangle (a, b, p). Positive when p
-// is on the left of ab in a y-up system, zero when p lies on the line
-static float raster_edge(Vector2 a, Vector2 b, Vector2 p)
+float raster_triangle_area(Vector2 a, Vector2 b, Vector2 p)
 {
     float edge_value;
 
@@ -65,7 +63,7 @@ void raster_draw_triangle(FrameBuffer *fb, RasterVertex v0, RasterVertex v1, Ras
     int max_x, max_y, min_x, min_y;
     int x, y;
 
-    area = raster_edge(v0.position, v1.position, v2.position);
+    area = raster_triangle_area(v0.position, v1.position, v2.position);
 
     if (fabsf(area) > MIN_TRIANGLE_AREA)
     {
@@ -91,9 +89,9 @@ void raster_draw_triangle(FrameBuffer *fb, RasterVertex v0, RasterVertex v1, Ras
             {
                 p = vector2_make((float)x + 0.5f, (float)y + 0.5f);
 
-                w0 = raster_edge(v1.position, v2.position, p) * area_inv;
-                w1 = raster_edge(v2.position, v0.position, p) * area_inv;
-                w2 = raster_edge(v0.position, v1.position, p) * area_inv;
+                w0 = raster_triangle_area(v1.position, v2.position, p) * area_inv;
+                w1 = raster_triangle_area(v2.position, v0.position, p) * area_inv;
+                w2 = raster_triangle_area(v0.position, v1.position, p) * area_inv;
 
                 if (w0 >= 0.0f && w1 >= 0.0f && w2 >= 0.0f)
                 {
@@ -137,7 +135,7 @@ void raster_fill_triangle_gradient(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vect
     int max_x, max_y, min_x, min_y;
     int x, y;
 
-    area = raster_edge(v0, v1, v2);
+    area = raster_triangle_area(v0, v1, v2);
 
     if (fabsf(area) > MIN_TRIANGLE_AREA)
     {
@@ -163,9 +161,9 @@ void raster_fill_triangle_gradient(FrameBuffer *fb, Vector2 v0, Vector2 v1, Vect
             {
                 p = vector2_make((float)x + 0.5f, (float)y + 0.5f);
 
-                w0 = raster_edge(v1, v2, p) * area_inv;
-                w1 = raster_edge(v2, v0, p) * area_inv;
-                w2 = raster_edge(v0, v1, p) * area_inv;
+                w0 = raster_triangle_area(v1, v2, p) * area_inv;
+                w1 = raster_triangle_area(v2, v0, p) * area_inv;
+                w2 = raster_triangle_area(v0, v1, p) * area_inv;
 
                 if (w0 >= 0.0f && w1 >= 0.0f && w2 >= 0.0f)
                 {

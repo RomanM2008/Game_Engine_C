@@ -43,6 +43,21 @@ static int draw_is_in_front(Vector4 clip)
     return is_in_front;
 }
 
+// returns 1 if area < 0 (CCW in NDC and y is inverted)
+static int draw_is_in_front_facing(float area)
+{
+    int is_in_front;
+
+    is_in_front = 0;
+
+    if (area < 0)
+    {
+        is_in_front = 1;
+    }
+
+    return is_in_front;
+}
+
 void draw_test_gradient(FrameBuffer *fb)
 {
     int x, y;
@@ -89,6 +104,7 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
     RasterVertex v0, v1, v2;
     MeshTriangle triangle;
     int i, is_visible;
+    float area;
 
     mvp = matrix4_multiply(projection, matrix4_multiply(view, model));
 
@@ -109,7 +125,12 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
             v1 = raster_vertex_from_clip(clip1, fb->w, fb->h, triangle.color);
             v2 = raster_vertex_from_clip(clip2, fb->w, fb->h, triangle.color);
 
-            raster_draw_triangle(fb, v0, v1, v2);
+            area = raster_triangle_area(v0.position, v1.position, v2.position);
+
+            if (draw_is_in_front_facing(area))
+            {
+                raster_draw_triangle(fb, v0, v1, v2);
+            }
         }
     }
 }

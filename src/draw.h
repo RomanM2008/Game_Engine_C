@@ -11,7 +11,7 @@ void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh, float angle);
 
 // if one of the vertices is located behind the near plane then the whole triangle is skipped
 // the front face is counted ccw, the back one just cw
-// both faces are rendered
+// only front face is rendered
 // the color is taken from from a triangle
 void draw_mesh(struct FrameBuffer *fb, const struct Mesh *mesh, Matrix4 model,
                Matrix4 view, Matrix4 projection);
