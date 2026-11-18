@@ -15,6 +15,7 @@ typedef struct
     FpsCounter fps_counter;
     Mesh mesh;                              // for test (temp)
     float angle;                            // for test (temp)
+    float tilt;                             // for test (temp)
     int running;
 } App;
 

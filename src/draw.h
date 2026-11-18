@@ -7,7 +7,7 @@ struct Mesh;
 
 void draw_test_gradient(struct FrameBuffer *fb);
 
-void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh, float angle);
+void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh, float angle, float tilt);
 
 // if one of the vertices is located behind the near plane then the whole triangle is skipped
 // the front face is counted ccw, the back one just cw

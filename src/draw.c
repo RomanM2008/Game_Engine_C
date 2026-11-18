@@ -73,12 +73,9 @@ void draw_test_gradient(FrameBuffer *fb)
     }
 }
 
-void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle)
+void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle, float tilt)
 {
-    // framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
-    // draw_test_gradient(fb);
-
-    Matrix4 model, view, projection;
+    Matrix4 model, view, projection, spin, rock;
     Vector3 eye, target, up;
     float aspect;
 
@@ -89,7 +86,9 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle)
     framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
     aspect = (float)fb->w / (float)fb->h;
 
-    model = matrix4_rotate_y(angle);
+    spin = matrix4_rotate_y(angle);
+    rock = matrix4_rotate_x(tilt);
+    model = matrix4_multiply(rock, spin);
     view = matrix4_look_at(eye, target, up);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 

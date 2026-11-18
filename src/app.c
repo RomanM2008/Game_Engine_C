@@ -11,6 +11,8 @@
 #define INIT_RENDER_HEIGHT 360
 
 #define ROTATION_SPEED 1.0f
+#define TILT_AMPLITUDE 0.4f
+#define TILT_FREQUENCY 0.7f
 
 // returns 1 if success and 0 if fails
 // app must be after memset
@@ -118,6 +120,7 @@ int app_init(App *app)
         timer_init(&app->timer);
         fps_counter_init(&app->fps_counter);
         app->angle = 0.0f;
+        app->tilt = 0.0f;
         is_valid = app_build_test_cube(app);
     }
 
@@ -169,6 +172,7 @@ static void app_set_title(const App *app, float fps)
 static void app_update(App *app, float delta_time)
 {
     app->angle += delta_time * ROTATION_SPEED;
+    app->tilt = TILT_AMPLITUDE * sinf(app->angle * TILT_FREQUENCY);
 }
 
 void app_run(App *app)
@@ -183,7 +187,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        draw_scene(&app->fb, &app->mesh, app->angle);
+        draw_scene(&app->fb, &app->mesh, app->angle, app->tilt);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))
