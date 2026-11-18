@@ -1,6 +1,47 @@
 #include "draw.h"
 
 #include "framebuffer.h"
+#include "mesh.h"
+#include "raster.h"
+
+#define FOV_Y 1.0472f // 60 degrees in radians
+#define NEAR_PLANE 0.1f
+#define FAR_PLANE 100.0f
+#define CAMERA_X 0.0f
+#define CAMERA_Y 1.5f
+#define CAMERA_Z 4.0f
+#define TARGET_X 0.0f
+#define TARGET_Y 0.0f
+#define TARGET_Z 1.0f
+#define UP_X 0.0f
+#define UP_Y 1.0f
+#define UP_Z 0.0f
+
+static Vector4 draw_transform_vertex(Matrix4 mvp, Vector3 position)
+{
+    Vector4 position_w;
+    Vector4 transformed_position;
+
+    position_w = vector4_make(position.x, position.y, position.z, 1.0f);
+
+    transformed_position = matrix4_multiply_vector4(mvp, position_w);
+
+    return transformed_position;
+}
+
+static int draw_is_in_front(Vector4 clip)
+{
+    int is_in_front;
+
+    is_in_front = 0;
+
+    if (clip.w > 0 && clip.z >= -clip.w)
+    {
+        is_in_front = 1;
+    }
+
+    return is_in_front;
+}
 
 void draw_test_gradient(FrameBuffer *fb)
 {
@@ -17,9 +58,58 @@ void draw_test_gradient(FrameBuffer *fb)
     }
 }
 
-void draw_scene(FrameBuffer *fb)
+void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle)
 {
+    // framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
+    // draw_test_gradient(fb);
+
+    Matrix4 model, view, projection;
+    Vector3 eye, target, up;
+    float aspect;
+
+    eye = vector3_make(CAMERA_X, CAMERA_Y, CAMERA_Z);
+    target = vector3_make(TARGET_X, TARGET_Y, TARGET_Z);
+    up = vector3_make(UP_X, UP_Y, UP_Z);
+
     framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
-    draw_test_gradient(fb);
+    aspect = (float)fb->w / (float)fb->h;
+
+    model = matrix4_rotate_y(angle);
+    view = matrix4_look_at(eye, target, up);
+    projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
+
+    draw_mesh(fb, mesh, model, view, projection);
 }
 
+void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
+               Matrix4 view, Matrix4 projection)
+{
+    Matrix4 mvp;
+    Vector4 clip0, clip1, clip2;
+    RasterVertex v0, v1, v2;
+    MeshTriangle triangle;
+    int i, is_visible;
+
+    mvp = matrix4_multiply(projection, matrix4_multiply(view, model));
+
+    for (i = 0; i < mesh->triangle_count; i++)
+    {
+        triangle = mesh->triangles[i];
+
+        clip0 = draw_transform_vertex(mvp, mesh->vertices[triangle.a]);
+        clip1 = draw_transform_vertex(mvp, mesh->vertices[triangle.b]);
+        clip2 = draw_transform_vertex(mvp, mesh->vertices[triangle.c]);
+
+        is_visible = draw_is_in_front(clip0) && draw_is_in_front(clip1) &&
+                     draw_is_in_front(clip2);
+
+        if (is_visible)
+        {
+            v0 = raster_vertex_from_clip(clip0, fb->w, fb->h, triangle.color);
+            v1 = raster_vertex_from_clip(clip1, fb->w, fb->h, triangle.color);
+            v2 = raster_vertex_from_clip(clip2, fb->w, fb->h, triangle.color);
+
+            raster_draw_triangle(fb, v0, v1, v2);
+        }
+    }
+}

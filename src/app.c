@@ -10,6 +10,8 @@
 #define INIT_RENDER_WIDTH 640
 #define INIT_RENDER_HEIGHT 360
 
+#define ROTATION_SPEED 1.0f
+
 // returns 1 if success and 0 if fails
 // app must be after memset
 static int app_build_test_cube(App *app)
@@ -115,7 +117,7 @@ int app_init(App *app)
     {
         timer_init(&app->timer);
         fps_counter_init(&app->fps_counter);
-
+        app->angle = 0.0f;
         is_valid = app_build_test_cube(app);
     }
 
@@ -124,7 +126,9 @@ int app_init(App *app)
 
 void app_shutdown(App *app)
 {
+    app->angle = 0.0f;
     framebuffer_shutdown(&app->fb);
+    mesh_shutdown(&app->mesh);
     if (app->frame_texture) SDL_DestroyTexture(app->frame_texture);
     if (app->renderer) SDL_DestroyRenderer(app->renderer);
     if (app->window) SDL_DestroyWindow(app->window);
@@ -164,8 +168,7 @@ static void app_set_title(const App *app, float fps)
 
 static void app_update(App *app, float delta_time)
 {
-    (void)app;
-    (void)delta_time;
+    app->angle += delta_time * ROTATION_SPEED;
 }
 
 void app_run(App *app)
@@ -180,7 +183,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        draw_scene(&app->fb);
+        draw_scene(&app->fb, &app->mesh, app->angle);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))

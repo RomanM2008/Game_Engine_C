@@ -13,7 +13,8 @@ typedef struct
     FrameBuffer fb;
     Timer timer;
     FpsCounter fps_counter;
-    Mesh mesh;
+    Mesh mesh;                              // for test (temp)
+    float angle;                            // for test (temp)
     int running;
 } App;
 
