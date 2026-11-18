@@ -29,6 +29,10 @@ Matrix4 matrix4_scale(Vector3 s);
 // positive angle is counter-clockwise when looking down from +y
 Matrix4 matrix4_rotate_y(float angle);
 
+// returns a rotation around +x axis. Angle in radians
+// positive angle is counter-clockwise when looking down from +x
+Matrix4 matrix4_rotate_x(float angle);
+
 // returns a perspective projection for a camera looking along -z
 // fov_y is the vertical field of view in radians, aspect is width / height
 // 0 < near_plane < far_plane

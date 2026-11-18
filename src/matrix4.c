@@ -104,6 +104,24 @@ Matrix4 matrix4_rotate_y(float angle)
     return rotation;
 }
 
+Matrix4 matrix4_rotate_x(float angle)
+{
+    Matrix4 rotation;
+    float cos_angle;
+    float sin_angle;
+
+    cos_angle = cosf(angle);
+    sin_angle = sinf(angle);
+
+    rotation = matrix4_identity();
+    rotation.m[1][1] = cos_angle;
+    rotation.m[2][1] = sin_angle;
+    rotation.m[1][2] = -sin_angle;
+    rotation.m[2][2] = cos_angle;
+
+    return rotation;
+}
+
 Matrix4 matrix4_perspective(float fov_y, float aspect, float near_plane, float far_plane)
 {
     Matrix4 perspective;
