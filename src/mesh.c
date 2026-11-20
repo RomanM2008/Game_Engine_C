@@ -10,14 +10,14 @@ static int mesh_grow_vertices_array(Mesh *mesh)
 {
     int is_valid;
     int new_capacity;
-    Vector3 *temp_array;
+    MeshVertex *temp_array;
 
     is_valid = 1;
 
     if (mesh->vertex_count == mesh->vertex_capacity)
     {
         new_capacity = mesh->vertex_capacity * 2;
-        temp_array = (Vector3 *)realloc(mesh->vertices, new_capacity * sizeof(Vector3));
+        temp_array = (MeshVertex*)realloc(mesh->vertices, new_capacity * sizeof(MeshVertex));
 
         if (temp_array == NULL)
         {
@@ -45,7 +45,7 @@ static int mesh_grow_triangles_array(Mesh *mesh)
     if (mesh->triangle_count == mesh->triangle_capacity)
     {
         new_capacity = mesh->triangle_capacity * 2;
-        temp_array = (MeshTriangle *)realloc(mesh->triangles, new_capacity * sizeof(MeshTriangle));
+        temp_array = (MeshTriangle*)realloc(mesh->triangles, new_capacity * sizeof(MeshTriangle));
 
         if (temp_array == NULL)
         {
@@ -78,18 +78,25 @@ static int mesh_is_vertex_index(const Mesh *mesh, int index)
 
 // vertices are taken ccw
 // returns 1 or 0, if 0, in the vertices array can be left processed vertices
+// uv order: bottom-left, bottom-right, top-right, top-left
 static int mesh_add_quad(Mesh *mesh, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, uint32_t color)
 {
+    Vector2 uv0, uv1, uv2, uv3;
     int i0, i1, i2, i3;
     int t0, t1;
     int is_valid;
 
     is_valid = 0;
 
-    i0 = mesh_add_vertex(mesh, p0);
-    i1 = mesh_add_vertex(mesh, p1);
-    i2 = mesh_add_vertex(mesh, p2);
-    i3 = mesh_add_vertex(mesh, p3);
+    uv0 = vector2_make(0.0f, 1.0f);
+    uv1 = vector2_make(1.0f, 1.0f);
+    uv2 = vector2_make(1.0f, 0.0f);
+    uv3 = vector2_make(0.0f, 0.0f);
+
+    i0 = mesh_add_vertex(mesh, p0, uv0);
+    i1 = mesh_add_vertex(mesh, p1, uv1);
+    i2 = mesh_add_vertex(mesh, p2, uv2);
+    i3 = mesh_add_vertex(mesh, p3, uv3);
 
     if (i0 != -1 && i1 != -1 && i2 != -1 && i3 != -1)
     {
@@ -131,7 +138,7 @@ int mesh_init(Mesh *mesh)
     {
         mesh->vertex_capacity = INIT_VERTEX_CAPACITY;
         mesh->vertex_count = 0;
-        mesh->vertices = (Vector3 *)malloc(mesh->vertex_capacity * sizeof(Vector3));
+        mesh->vertices = (MeshVertex*)malloc(mesh->vertex_capacity * sizeof(MeshVertex));
 
         if (mesh->vertices != NULL)
         {
@@ -162,7 +169,7 @@ int mesh_init(Mesh *mesh)
     return is_valid;
 }
 
-int mesh_add_vertex(Mesh *mesh, Vector3 position)
+int mesh_add_vertex(Mesh *mesh, Vector3 position, Vector2 uv)
 {
     int index;
 
@@ -171,7 +178,8 @@ int mesh_add_vertex(Mesh *mesh, Vector3 position)
     if (mesh != NULL && mesh_grow_vertices_array(mesh))
     {
         index = mesh->vertex_count;
-        mesh->vertices[index] = position;
+        mesh->vertices[index].position = position;
+        mesh->vertices[index].uv = uv;
         mesh->vertex_count++;
     }
 

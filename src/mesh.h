@@ -12,9 +12,15 @@ typedef struct
     uint32_t color;
 } MeshTriangle;
 
+typedef struct
+{
+    Vector3 position;
+    Vector2 uv;
+} MeshVertex;
+
 typedef struct Mesh
 {
-    Vector3 *vertices;
+    MeshVertex *vertices;
     int vertex_count;
     int vertex_capacity;
     MeshTriangle *triangles;
@@ -32,7 +38,8 @@ int mesh_init(Mesh *mesh);
 
 // returns index of a new vertex or -1 if fails
 // mesh must be initialized
-int mesh_add_vertex(Mesh *mesh, Vector3 position);
+// uv (0, 0) is located in the top-left corner. u goes right, v goes down
+int mesh_add_vertex(Mesh *mesh, Vector3 position, Vector2 uv);
 
 // returns index of a new triangle or -1 if fails
 // if index is out of range -1 returned

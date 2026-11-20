@@ -12,7 +12,7 @@
 #define CAMERA_Z 4.0f
 #define TARGET_X 0.0f
 #define TARGET_Y 0.0f
-#define TARGET_Z 1.0f
+#define TARGET_Z 0.0f
 #define UP_X 0.0f
 #define UP_Y 1.0f
 #define UP_Z 0.0f
@@ -111,9 +111,9 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
     {
         triangle = mesh->triangles[i];
 
-        clip0 = draw_transform_vertex(mvp, mesh->vertices[triangle.a]);
-        clip1 = draw_transform_vertex(mvp, mesh->vertices[triangle.b]);
-        clip2 = draw_transform_vertex(mvp, mesh->vertices[triangle.c]);
+        clip0 = draw_transform_vertex(mvp, mesh->vertices[triangle.a].position);
+        clip1 = draw_transform_vertex(mvp, mesh->vertices[triangle.b].position);
+        clip2 = draw_transform_vertex(mvp, mesh->vertices[triangle.c].position);
 
         is_visible = draw_is_in_front(clip0) && draw_is_in_front(clip1) &&
                      draw_is_in_front(clip2);
