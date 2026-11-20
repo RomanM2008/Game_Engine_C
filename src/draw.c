@@ -3,6 +3,7 @@
 #include "framebuffer.h"
 #include "mesh.h"
 #include "raster.h"
+#include "texture.h"
 
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
@@ -73,7 +74,7 @@ void draw_test_gradient(FrameBuffer *fb)
     }
 }
 
-void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle, float tilt)
+void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float angle, float tilt)
 {
     Matrix4 model, view, projection, spin, rock;
     Vector3 eye, target, up;
@@ -92,10 +93,10 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, float angle, float tilt)
     view = matrix4_look_at(eye, target, up);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 
-    draw_mesh(fb, mesh, model, view, projection);
+    draw_mesh(fb, mesh, texture, model, view, projection);
 }
 
-void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
+void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, Matrix4 model,
                Matrix4 view, Matrix4 projection)
 {
     Matrix4 mvp;
@@ -128,7 +129,7 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
 
             if (draw_is_front_facing(area))
             {
-                raster_draw_triangle(fb, v0, v1, v2);
+                raster_draw_triangle(fb, texture, v0, v1, v2);
             }
         }
     }

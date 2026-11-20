@@ -1,6 +1,7 @@
 #include "raster.h"
+
 #include "framebuffer.h"
-#include "color.h"
+#include "texture.h"
 
 #include <math.h>
 
@@ -51,28 +52,23 @@ RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32
     return vertex;
 }
 
-void raster_draw_triangle(FrameBuffer *fb, RasterVertex v0, RasterVertex v1, RasterVertex v2)
+void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex v0, RasterVertex v1, RasterVertex v2)
 {
     Vector2 p;
-    Vector3 c0, c1, c2;
-    Vector3 c0_scaled, c1_scaled, c2_scaled;
-    Vector3 interpolated_color;
-    uint32_t interpolated_color_packed;
     float area, w0, w1, w2;
     float raw_max_x, raw_max_y, raw_min_x, raw_min_y;
     float area_inv, z;
+    float u, v;
+    uint32_t texel_color;
     int max_x, max_y, min_x, min_y;
     int x, y;
 
+    (void)texture;
     area = raster_triangle_area(v0.position, v1.position, v2.position);
 
     if (fabsf(area) > MIN_TRIANGLE_AREA)
     {
         area_inv = 1.0f / area;
-
-        c0 = color_unpack(v0.color);
-        c1 = color_unpack(v1.color);
-        c2 = color_unpack(v2.color);
 
         raw_min_x = floorf(fminf(v0.position.x, fminf(v1.position.x, v2.position.x)));
         raw_max_x = ceilf(fmaxf(v0.position.x, fmaxf(v1.position.x, v2.position.x)));
@@ -100,16 +96,10 @@ void raster_draw_triangle(FrameBuffer *fb, RasterVertex v0, RasterVertex v1, Ras
 
                     if (framebuffer_depth_test_set(fb, x, y, z))
                     {
-                        c0_scaled = vector3_scale(c0, w0);
-                        c1_scaled = vector3_scale(c1, w1);
-                        c2_scaled = vector3_scale(c2, w2);
-
-                        interpolated_color = vector3_add(
-                            c0_scaled,
-                            vector3_add(c1_scaled, c2_scaled));
-                        interpolated_color_packed = color_pack(interpolated_color);
-
-                        framebuffer_put_pixel(fb, x, y, interpolated_color_packed);
+                        u = w0 * v0.uv.x + w1 * v1.uv.x + w2 * v2.uv.x;
+                        v = w0 * v0.uv.y + w1 * v1.uv.y + w2 * v2.uv.y;
+                        texel_color = texture_sample(texture, u, v);
+                        framebuffer_put_pixel(fb, x, y, texel_color);
                     }
                 }
             }

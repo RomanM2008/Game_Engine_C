@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 struct FrameBuffer;
+struct Texture;
 
 typedef struct
 {
@@ -24,7 +25,8 @@ RasterVertex raster_vertex_make(Vector2 position, Vector2 uv, float z, float inv
 // width and height are in px, color doesn't changed
 RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color, Vector2 uv);
 
-void raster_draw_triangle(struct FrameBuffer *fb, RasterVertex v0, RasterVertex v1, RasterVertex v2);
+void raster_draw_triangle(struct FrameBuffer *fb, const struct Texture *texture,
+                          RasterVertex v0, RasterVertex v1, RasterVertex v2);
 
 // returns twice the signed area of triangle (a, b, p). Positive when p
 // is on the left of ab in a y-up system, zero when p lies on the line

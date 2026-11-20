@@ -4,6 +4,7 @@
 #include "framebuffer.h"
 #include "fps_counter.h"
 #include "mesh.h"
+#include "texture.h"
 
 typedef struct
 {
@@ -16,6 +17,7 @@ typedef struct
     Mesh mesh;                              // for test (temp)
     float angle;                            // for test (temp)
     float tilt;                             // for test (temp)
+    Texture texture;                        // for test (temp)
     int running;
 } App;
 

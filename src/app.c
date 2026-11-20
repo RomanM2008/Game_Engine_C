@@ -13,6 +13,10 @@
 #define ROTATION_SPEED 1.0f
 #define TILT_AMPLITUDE 0.4f
 #define TILT_FREQUENCY 0.7f
+#define CHECKER_SIZE 64
+#define CHECKER_CELL 8
+#define CHECKER_COLOR_A 0xFFAA00FF
+#define CHECKER_COLOR_B 0xFFFFFFFF
 
 // returns 1 if success and 0 if fails
 // app must be after memset
@@ -124,6 +128,12 @@ int app_init(App *app)
         is_valid = app_build_test_cube(app);
     }
 
+    if (is_valid && !texture_init_checker(&app->texture, CHECKER_SIZE, CHECKER_CELL, CHECKER_COLOR_A, CHECKER_COLOR_B))
+    {
+        is_valid = 0;
+        printf("Could not initialize texture!\n");
+    }
+
     return is_valid;
 }
 
@@ -132,6 +142,7 @@ void app_shutdown(App *app)
     app->angle = 0.0f;
     framebuffer_shutdown(&app->fb);
     mesh_shutdown(&app->mesh);
+    texture_shutdown(&app->texture);
     if (app->frame_texture) SDL_DestroyTexture(app->frame_texture);
     if (app->renderer) SDL_DestroyRenderer(app->renderer);
     if (app->window) SDL_DestroyWindow(app->window);
@@ -187,7 +198,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        draw_scene(&app->fb, &app->mesh, app->angle, app->tilt);
+        draw_scene(&app->fb, &app->mesh, &app->texture, app->angle, app->tilt);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))
