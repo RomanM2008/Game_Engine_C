@@ -44,7 +44,7 @@ static int draw_is_in_front(Vector4 clip)
 }
 
 // returns 1 if area < 0 (CCW in NDC and y is inverted)
-static int draw_is_in_front_facing(float area)
+static int draw_is_front_facing(float area)
 {
     int is_in_front;
 
@@ -126,7 +126,7 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
 
             area = raster_triangle_area(v0.position, v1.position, v2.position);
 
-            if (draw_is_in_front_facing(area))
+            if (draw_is_front_facing(area))
             {
                 raster_draw_triangle(fb, v0, v1, v2);
             }
