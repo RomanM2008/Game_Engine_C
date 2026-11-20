@@ -54,6 +54,8 @@ RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32
 
 void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex v0, RasterVertex v1, RasterVertex v2)
 {
+    Vector3 uv_over_w0, uv_over_w1, uv_over_w2;
+    Vector3 interpolated;
     Vector2 p;
     float area, w0, w1, w2;
     float raw_max_x, raw_max_y, raw_min_x, raw_min_y;
@@ -80,6 +82,10 @@ void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex 
         min_y = (int)fmaxf(0.0f, fminf(raw_min_y, (float)fb->h));
         max_y = (int)fmaxf(-1.0f, fminf(raw_max_y, (float)(fb->h - 1)));
 
+        uv_over_w0 = vector3_make(v0.uv.x * v0.inv_w, v0.uv.y * v0.inv_w, v0.inv_w);
+        uv_over_w1 = vector3_make(v1.uv.x * v1.inv_w, v1.uv.y * v1.inv_w, v1.inv_w);
+        uv_over_w2 = vector3_make(v2.uv.x * v2.inv_w, v2.uv.y * v2.inv_w, v2.inv_w);
+
         for (y = min_y; y <= max_y; y++)
         {
             for (x = min_x; x <= max_x; x++)
@@ -96,8 +102,12 @@ void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex 
 
                     if (framebuffer_depth_test_set(fb, x, y, z))
                     {
-                        u = w0 * v0.uv.x + w1 * v1.uv.x + w2 * v2.uv.x;
-                        v = w0 * v0.uv.y + w1 * v1.uv.y + w2 * v2.uv.y;
+                        interpolated = vector3_add(vector3_scale(uv_over_w0, w0),
+                                                   vector3_add(vector3_scale(uv_over_w1, w1),
+                                                                  vector3_scale(uv_over_w2, w2)));
+
+                        u = interpolated.x / interpolated.z;
+                        v = interpolated.y / interpolated.z;
                         texel_color = texture_sample(texture, u, v);
                         framebuffer_put_pixel(fb, x, y, texel_color);
                     }
