@@ -15,11 +15,12 @@ float raster_triangle_area(Vector2 a, Vector2 b, Vector2 p)
     return edge_value;
 }
 
-RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t color)
+RasterVertex raster_vertex_make(Vector2 position, Vector2 uv, float z, float inv_w, uint32_t color)
 {
     RasterVertex vertex;
 
     vertex.position = position;
+    vertex.uv = uv;
     vertex.z = z;
     vertex.inv_w = inv_w;
     vertex.color = color;
@@ -27,7 +28,7 @@ RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t
     return vertex;
 }
 
-RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color)
+RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color, Vector2 uv)
 {
     RasterVertex vertex;
     Vector2 position;
@@ -45,7 +46,7 @@ RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32
     screen_y = (1.0f - ndc_y) * 0.5f * (float)height;
 
     position = vector2_make(screen_x, screen_y);
-    vertex = raster_vertex_make(position, ndc_z, inv_w, color);
+    vertex = raster_vertex_make(position, uv, ndc_z, inv_w, color);
 
     return vertex;
 }

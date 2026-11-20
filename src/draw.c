@@ -120,9 +120,9 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, Matrix4 model,
 
         if (is_visible)
         {
-            v0 = raster_vertex_from_clip(clip0, fb->w, fb->h, triangle.color);
-            v1 = raster_vertex_from_clip(clip1, fb->w, fb->h, triangle.color);
-            v2 = raster_vertex_from_clip(clip2, fb->w, fb->h, triangle.color);
+            v0 = raster_vertex_from_clip(clip0, fb->w, fb->h, triangle.color, mesh->vertices[triangle.a].uv);
+            v1 = raster_vertex_from_clip(clip1, fb->w, fb->h, triangle.color, mesh->vertices[triangle.b].uv);
+            v2 = raster_vertex_from_clip(clip2, fb->w, fb->h, triangle.color, mesh->vertices[triangle.c].uv);
 
             area = raster_triangle_area(v0.position, v1.position, v2.position);
 

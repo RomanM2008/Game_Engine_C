@@ -8,20 +8,21 @@ struct FrameBuffer;
 
 typedef struct
 {
-    Vector2 position;     // position in px, O(0, 0) is left right corner, y goes down
+    Vector2 position;     // position in px, O(0, 0) is top-left corner, y goes down
+    Vector2 uv;           // texture coords, they are clipped [0, 1] O(0, 0) is top-left corner, u goes right, v down
     float z;              // depth in NDC, less is closer
     float inv_w;          // 1/w
     uint32_t color;       // ARGB
 } RasterVertex;
 
-RasterVertex raster_vertex_make(Vector2 position, float z, float inv_w, uint32_t color);
+RasterVertex raster_vertex_make(Vector2 position, Vector2 uv, float z, float inv_w, uint32_t color);
 
 // clip coords, w > 0, there is no checks, inv_w that is 1/w
 // x and y can be out of the screen they are just ignored
 // returns in pixels, (0, 0) is top left, y goes down
 // z in result is NDC and less is closer
 // width and height are in px, color doesn't changed
-RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color);
+RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32_t color, Vector2 uv);
 
 void raster_draw_triangle(struct FrameBuffer *fb, RasterVertex v0, RasterVertex v1, RasterVertex v2);
 
