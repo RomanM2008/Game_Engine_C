@@ -14,6 +14,15 @@ Vector2 vector2_make(float x, float y)
     return v;
 }
 
+Vector2 vector2_lerp(Vector2 a, Vector2 b, float t)
+{
+    Vector2 lerp;
+
+    lerp = vector2_make(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
+
+    return lerp;
+}
+
 Vector4 vector4_make(float x, float y, float z, float w)
 {
     Vector4 v;
@@ -24,6 +33,18 @@ Vector4 vector4_make(float x, float y, float z, float w)
     v.w = w;
 
     return v;
+}
+
+Vector4 vector4_lerp(Vector4 a, Vector4 b, float t)
+{
+    Vector4 lerp;
+
+    lerp = vector4_make(a.x + t * (b.x - a.x),
+                        a.y + t * (b.y - a.y),
+                        a.z + t * (b.z - a.z),
+                        a.w + t * (b.w - a.w));
+
+    return lerp;
 }
 
 Vector3 vector3_make(float x, float y, float z)

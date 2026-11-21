@@ -23,7 +23,11 @@ typedef struct
 
 Vector2 vector2_make(float x, float y);
 
+Vector2 vector2_lerp(Vector2 a, Vector2 b, float t);
+
 Vector4 vector4_make(float x, float y, float z, float w);
+
+Vector4 vector4_lerp(Vector4 a, Vector4 b, float t);
 
 Vector3 vector3_make(float x, float y, float z);
 
