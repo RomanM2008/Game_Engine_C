@@ -31,7 +31,10 @@ add_executable(Shooter
         src/texture.h
         src/texture.c)
 
-target_include_directories(Shooter PRIVATE ${SDL2_INCLUDE_DIRS})
+target_include_directories(Shooter PRIVATE
+        ${SDL2_INCLUDE_DIRS}
+        "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
+)
 
 target_link_libraries(Shooter PRIVATE ${SDL2_LIBRARIES})
 

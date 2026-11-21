@@ -13,6 +13,9 @@ typedef struct Texture
 // size and cell greater than 0
 int texture_init_checker(Texture *texture, int size, int cell, uint32_t color_a, uint32_t color_b);
 
+// returns 1 if success. 0 if fail
+int texture_init_from_file(Texture *texture, const char *path);
+
 void texture_shutdown(Texture *texture);
 
 // u and v are normalized image coordinates (fractions of the image dimensions)

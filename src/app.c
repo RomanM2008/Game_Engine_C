@@ -17,6 +17,7 @@
 #define CHECKER_CELL 8
 #define CHECKER_COLOR_A 0xFFAA00FF
 #define CHECKER_COLOR_B 0xFFFFFFFF
+#define TEST_TEXTURE_PATH "../assets/test_texture.png"
 
 // returns 1 if success and 0 if fails
 // app must be after memset
@@ -128,7 +129,7 @@ int app_init(App *app)
         is_valid = app_build_test_cube(app);
     }
 
-    if (is_valid && !texture_init_checker(&app->texture, CHECKER_SIZE, CHECKER_CELL, CHECKER_COLOR_A, CHECKER_COLOR_B))
+    if (is_valid && !texture_init_from_file(&app->texture, TEST_TEXTURE_PATH))
     {
         is_valid = 0;
         printf("Could not initialize texture!\n");
