@@ -4,6 +4,7 @@
 #include "mesh.h"
 #include "raster.h"
 #include "texture.h"
+#include "clip.h"
 
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
@@ -30,20 +31,6 @@ static Vector4 draw_transform_vertex(Matrix4 mvp, Vector3 position)
     return transformed_position;
 }
 
-static int draw_is_in_front(Vector4 clip)
-{
-    int is_in_front;
-
-    is_in_front = 0;
-
-    if (clip.w > 0 && clip.z >= -clip.w)
-    {
-        is_in_front = 1;
-    }
-
-    return is_in_front;
-}
-
 // returns 1 if area < 0 (CCW in NDC and y is inverted)
 static int draw_is_front_facing(float area)
 {
@@ -57,6 +44,33 @@ static int draw_is_front_facing(float area)
     }
 
     return is_in_front;
+}
+
+static ClipVertex draw_make_clip_vertex(Matrix4 mvp, MeshVertex mesh_vertex)
+{
+    ClipVertex clip;
+
+    clip = clip_vertex_make(draw_transform_vertex(mvp, mesh_vertex.position), mesh_vertex.uv);
+
+    return clip;
+}
+
+static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, ClipVertex a,
+                               ClipVertex b, ClipVertex c, uint32_t color)
+{
+    RasterVertex v0, v1, v2;
+    float area;
+
+    v0 = raster_vertex_from_clip(a.position, fb->w, fb->h, color, a.uv);
+    v1 = raster_vertex_from_clip(b.position, fb->w, fb->h, color, b.uv);
+    v2 = raster_vertex_from_clip(c.position, fb->w, fb->h, color, c.uv);
+
+    area = raster_triangle_area(v0.position, v1.position, v2.position);
+
+    if (draw_is_front_facing(area))
+    {
+        raster_draw_triangle(fb, texture, v0, v1, v2);
+    }
 }
 
 void draw_test_gradient(FrameBuffer *fb)
@@ -100,11 +114,10 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, Matrix
                Matrix4 view, Matrix4 projection)
 {
     Matrix4 mvp;
-    Vector4 clip0, clip1, clip2;
-    RasterVertex v0, v1, v2;
+    ClipVertex corners[3];
+    ClipVertex clipped[4];
     MeshTriangle triangle;
-    int i, is_visible;
-    float area;
+    int i, j, count, count_reduced;
 
     mvp = matrix4_multiply(projection, matrix4_multiply(view, model));
 
@@ -112,25 +125,17 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, Matrix
     {
         triangle = mesh->triangles[i];
 
-        clip0 = draw_transform_vertex(mvp, mesh->vertices[triangle.a].position);
-        clip1 = draw_transform_vertex(mvp, mesh->vertices[triangle.b].position);
-        clip2 = draw_transform_vertex(mvp, mesh->vertices[triangle.c].position);
+        corners[0] = draw_make_clip_vertex(mvp, mesh->vertices[triangle.a]);
+        corners[1] = draw_make_clip_vertex(mvp, mesh->vertices[triangle.b]);
+        corners[2] = draw_make_clip_vertex(mvp, mesh->vertices[triangle.c]);
 
-        is_visible = draw_is_in_front(clip0) && draw_is_in_front(clip1) &&
-                     draw_is_in_front(clip2);
+        count = clip_triangle_near(corners, clipped);
+        count_reduced = count - 1;
 
-        if (is_visible)
+        for (j = 1; j < count_reduced; j++)
         {
-            v0 = raster_vertex_from_clip(clip0, fb->w, fb->h, triangle.color, mesh->vertices[triangle.a].uv);
-            v1 = raster_vertex_from_clip(clip1, fb->w, fb->h, triangle.color, mesh->vertices[triangle.b].uv);
-            v2 = raster_vertex_from_clip(clip2, fb->w, fb->h, triangle.color, mesh->vertices[triangle.c].uv);
-
-            area = raster_triangle_area(v0.position, v1.position, v2.position);
-
-            if (draw_is_front_facing(area))
-            {
-                raster_draw_triangle(fb, texture, v0, v1, v2);
-            }
+            draw_emit_triangle(fb, texture, clipped[0], clipped[j],
+                               clipped[j + 1], triangle.color);
         }
     }
 }

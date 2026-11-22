@@ -29,7 +29,9 @@ add_executable(Shooter
         src/mesh.h
         src/mesh.c
         src/texture.h
-        src/texture.c)
+        src/texture.c
+        src/clip.h
+        src/clip.c)
 
 target_include_directories(Shooter PRIVATE
         ${SDL2_INCLUDE_DIRS}

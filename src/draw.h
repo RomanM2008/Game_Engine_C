@@ -11,7 +11,7 @@ void draw_test_gradient(struct FrameBuffer *fb);
 void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh,
                 const struct Texture *texture, float angle, float tilt);
 
-// if one of the vertices is located behind the near plane then the whole triangle is skipped
+// triangles crossing the near plane are clipped, triangles fully behind it are skipped
 // the front face is counted ccw, the back one just cw
 // only front face is rendered
 // the color is taken from from a triangle
