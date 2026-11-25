@@ -35,7 +35,9 @@ add_executable(Shooter
         src/fog.h
         src/fog.c
         src/light.h
-        src/light.c)
+        src/light.c
+        src/camera.h
+        src/camera.c)
 
 target_include_directories(Shooter PRIVATE
         ${SDL2_INCLUDE_DIRS}

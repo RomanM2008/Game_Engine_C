@@ -18,6 +18,11 @@
 #define CHECKER_COLOR_A 0xFFAA00FF
 #define CHECKER_COLOR_B 0xFFFFFFFF
 #define TEST_TEXTURE_PATH "../assets/test_texture.png"
+#define CAMERA_START_X 0.0f
+#define CAMERA_START_Y 1.5f
+#define CAMERA_START_Z 4.0f
+#define CAMERA_START_YAW 0.0f
+#define CAMERA_START_PITCH (-0.3588f)
 
 // returns 1 if success and 0 if fails
 // app must be after memset
@@ -58,6 +63,7 @@ static int app_build_test_cube(App *app)
 
 int app_init(App *app)
 {
+    Vector3 position;
     int is_valid;
 
     is_valid = 1;
@@ -122,7 +128,10 @@ int app_init(App *app)
 
     if (is_valid)
     {
+        position = vector3_make(CAMERA_START_X, CAMERA_START_Y, CAMERA_START_Z);
+
         timer_init(&app->timer);
+        app->camera = camera_make(position, CAMERA_START_YAW, CAMERA_START_PITCH);
         fps_counter_init(&app->fps_counter);
         app->angle = 0.0f;
         app->tilt = 0.0f;
@@ -199,7 +208,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        draw_scene(&app->fb, &app->mesh, &app->texture, app->angle, app->tilt);
+        draw_scene(&app->fb, &app->mesh, &app->texture, &app->camera, app->angle, app->tilt);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))

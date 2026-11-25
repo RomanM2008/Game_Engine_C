@@ -1,5 +1,6 @@
 #include "draw.h"
 
+#include "camera.h"
 #include "color.h"
 #include "framebuffer.h"
 #include "mesh.h"
@@ -12,15 +13,6 @@
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
 #define FAR_PLANE 100.0f
-#define CAMERA_X 0.0f
-#define CAMERA_Y 1.5f
-#define CAMERA_Z 4.0f
-#define TARGET_X 0.0f
-#define TARGET_Y 0.0f
-#define TARGET_Z 0.0f
-#define UP_X 0.0f
-#define UP_Y 1.0f
-#define UP_Z 0.0f
 #define FOG_START 100.0f
 #define FOG_END 200.0f
 #define LIGHT_DIR_X 0.4f
@@ -98,17 +90,14 @@ void draw_test_gradient(FrameBuffer *fb)
     }
 }
 
-void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float angle, float tilt)
+void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture,
+                const Camera *camera, float angle, float tilt)
 {
     Matrix4 model, view, projection, spin, rock;
-    Vector3 eye, target, up, fog_color, light_direction;
+    Vector3 fog_color, light_direction;
     Fog fog;
     Light light;
     float aspect;
-
-    eye = vector3_make(CAMERA_X, CAMERA_Y, CAMERA_Z);
-    target = vector3_make(TARGET_X, TARGET_Y, TARGET_Z);
-    up = vector3_make(UP_X, UP_Y, UP_Z);
 
     fog_color = color_unpack(FB_CLEAR_COLOR);
     fog = fog_make(fog_color, FOG_START, FOG_END);
@@ -122,7 +111,7 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float
     spin = matrix4_rotate_y(angle);
     rock = matrix4_rotate_x(tilt);
     model = matrix4_multiply(rock, spin);
-    view = matrix4_look_at(eye, target, up);
+    view = camera_view(camera);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 
     draw_mesh(fb, mesh, texture, &fog, &light, model, view, projection);

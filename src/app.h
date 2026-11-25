@@ -1,5 +1,6 @@
 #pragma once
 
+#include "camera.h"
 #include "timer.h"
 #include "framebuffer.h"
 #include "fps_counter.h"
@@ -18,6 +19,7 @@ typedef struct
     float angle;                            // for test (temp)
     float tilt;                             // for test (temp)
     Texture texture;                        // for test (temp)
+    Camera camera;                          // for test (temp)
     int running;
 } App;
 
