@@ -60,12 +60,11 @@ void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex 
     float area, w0, w1, w2;
     float raw_max_x, raw_max_y, raw_min_x, raw_min_y;
     float area_inv, z;
-    float u, v;
+    float u, v, pixel_w;
     uint32_t texel_color;
     int max_x, max_y, min_x, min_y;
     int x, y;
 
-    (void)texture;
     area = raster_triangle_area(v0.position, v1.position, v2.position);
 
     if (fabsf(area) > MIN_TRIANGLE_AREA)
@@ -106,8 +105,10 @@ void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, RasterVertex 
                                                    vector3_add(vector3_scale(uv_over_w1, w1),
                                                                   vector3_scale(uv_over_w2, w2)));
 
-                        u = interpolated.x / interpolated.z;
-                        v = interpolated.y / interpolated.z;
+                        pixel_w = 1.0f / interpolated.z;
+
+                        u = interpolated.x * pixel_w;
+                        v = interpolated.y * pixel_w;
                         texel_color = texture_sample(texture, u, v);
                         framebuffer_put_pixel(fb, x, y, texel_color);
                     }
