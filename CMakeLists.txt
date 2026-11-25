@@ -48,4 +48,4 @@ target_include_directories(Shooter PRIVATE
 
 target_link_libraries(Shooter PRIVATE ${SDL2_LIBRARIES})
 
-target_compile_options(Shooter PRIVATE -Wall -Wextra -Werror -o2)
+target_compile_options(Shooter PRIVATE -Wall -Wextra -Werror)

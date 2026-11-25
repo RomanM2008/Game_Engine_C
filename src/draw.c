@@ -13,8 +13,8 @@
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
 #define FAR_PLANE 100.0f
-#define FOG_START 100.0f
-#define FOG_END 200.0f
+#define FOG_START 3.0f
+#define FOG_END 9.0f
 #define LIGHT_DIR_X 0.4f
 #define LIGHT_DIR_Y 1.0f
 #define LIGHT_DIR_Z 0.6f

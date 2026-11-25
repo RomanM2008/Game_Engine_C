@@ -18,41 +18,76 @@
 #define CHECKER_COLOR_A 0xFFAA00FF
 #define CHECKER_COLOR_B 0xFFFFFFFF
 #define TEST_TEXTURE_PATH "../assets/test_texture.png"
-#define CAMERA_START_X 0.0f
-#define CAMERA_START_Y 1.5f
-#define CAMERA_START_Z 4.0f
+#define CAMERA_START_X 5.5f
+#define CAMERA_START_Y 0.5f
+#define CAMERA_START_Z 8.5f
 #define CAMERA_START_YAW 0.0f
-#define CAMERA_START_PITCH (-0.3588f)
+#define CAMERA_START_PITCH 0.0f
 #define MOUSE_SENSITIVITY 0.0025f
 #define MOVE_SPEED 3.0f
+#define ROOM_SIZE 10
+#define PILLAR_STEP 3
+#define CELL_HALF 0.5f
 
 // returns 1 if success and 0 if fails
-// app must be after memset
-static int app_build_test_cube(App *app)
+// returns 1 if cell in x and z is a wall or a column, else 0
+static int app_is_room_wall(int x, int z)
 {
+    int is_wall;
+
+    is_wall = 0;
+
+    if (x == 0 || z == 0 || x == ROOM_SIZE - 1 || z == ROOM_SIZE - 1)
+    {
+        is_wall = 1;
+    }
+
+    if (x % PILLAR_STEP == 0 && z % PILLAR_STEP == 0)
+    {
+        is_wall = 1;
+    }
+
+    return is_wall;
+}
+
+// app must be after memset
+static int app_build_test_room(App *app)
+{
+    Vector3 center, half_size;
     uint32_t colors[6];
-    Vector3 center;
-    Vector3 half_size;
-    int is_valid;
+    int x, z, i, is_valid;
 
     is_valid = 1;
+    half_size = vector3_make(CELL_HALF, CELL_HALF, CELL_HALF);
+
+    for (i = 0; i < 6; i++)
+    {
+        colors[i] = 0xFFFFFFFFu;
+    }
 
     if (mesh_init(&app->mesh))
     {
-        colors[0] = 0xFFFF0000u;
-        colors[1] = 0xFF00FF00u;
-        colors[2] = 0xFF0000FFu;
-        colors[3] = 0xFFFFFF00u;
-        colors[4] = 0xFFFF00FFu;
-        colors[5] = 0xFF00FFFFu;
-
-        center = vector3_make(0.0f, 0.0f, 0.0f);
-        half_size = vector3_make(1.0f, 1.0f, 1.0f);
-
-        if (!mesh_add_box(&app->mesh, center, half_size, colors))
+        for (z = 0; z < ROOM_SIZE && is_valid; z++)
         {
-            printf("Couldn't create box!\n");
-            is_valid = 0;
+            for (x = 0; x < ROOM_SIZE && is_valid; x++)
+            {
+                center = vector3_make((float)x + CELL_HALF, -CELL_HALF, (float)z + CELL_HALF);
+                if (!mesh_add_box(&app->mesh, center, half_size, colors))
+                {
+                    printf("app_build_test_room: could not add box\n");
+                    is_valid = 0;
+                }
+
+                if (is_valid  && app_is_room_wall(x, z))
+                {
+                    center = vector3_make((float)x + CELL_HALF, CELL_HALF, (float)z + CELL_HALF);
+                    if (!mesh_add_box(&app->mesh, center, half_size, colors))
+                    {
+                        printf("app_build_test_room: could not add box\n");
+                        is_valid = 0;
+                    }
+                }
+            }
         }
     }
     else
@@ -142,7 +177,8 @@ int app_init(App *app)
         fps_counter_init(&app->fps_counter);
         app->angle = 0.0f;
         app->tilt = 0.0f;
-        is_valid = app_build_test_cube(app);
+        is_valid = app_build_test_room(app);
+        printf("%d\n", app->mesh.triangle_count);
     }
 
     if (is_valid && !texture_init_from_file(&app->texture, TEST_TEXTURE_PATH))
