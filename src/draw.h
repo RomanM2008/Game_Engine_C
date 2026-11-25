@@ -6,6 +6,7 @@ struct FrameBuffer;
 struct Texture;
 struct Mesh;
 struct Fog;
+struct Light;
 
 void draw_test_gradient(struct FrameBuffer *fb);
 
@@ -18,4 +19,5 @@ void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh,
 // the color is taken from a triangle
 // texture is not NULL and initialized
 void draw_mesh(struct FrameBuffer *fb, const struct Mesh *mesh, const struct Texture *texture,
-               const struct Fog *fog, Matrix4 model, Matrix4 view, Matrix4 projection);
+               const struct Fog *fog, const struct Light *light,
+               Matrix4 model, Matrix4 view, Matrix4 projection);

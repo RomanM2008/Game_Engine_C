@@ -7,6 +7,7 @@
 #include "texture.h"
 #include "clip.h"
 #include "fog.h"
+#include "light.h"
 
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
@@ -22,6 +23,10 @@
 #define UP_Z 0.0f
 #define FOG_START 100.0f
 #define FOG_END 200.0f
+#define LIGHT_DIR_X 0.4f
+#define LIGHT_DIR_Y 1.0f
+#define LIGHT_DIR_Z 0.6f
+#define LIGHT_AMBIENT 0.3f
 
 static Vector4 draw_transform_vertex(Matrix4 mvp, Vector3 position)
 {
@@ -60,7 +65,8 @@ static ClipVertex draw_make_clip_vertex(Matrix4 mvp, MeshVertex mesh_vertex)
 }
 
 static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, const Fog *fog,
-                               ClipVertex a, ClipVertex b, ClipVertex c, uint32_t color)
+                               float brightness, ClipVertex a, ClipVertex b, ClipVertex c,
+                               uint32_t color)
 {
     RasterVertex v0, v1, v2;
     float area;
@@ -73,7 +79,7 @@ static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, const Fo
 
     if (draw_is_front_facing(area))
     {
-        raster_draw_triangle(fb, texture, fog, v0, v1, v2);
+        raster_draw_triangle(fb, texture, fog, brightness, v0, v1, v2);
     }
 }
 
@@ -95,8 +101,9 @@ void draw_test_gradient(FrameBuffer *fb)
 void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float angle, float tilt)
 {
     Matrix4 model, view, projection, spin, rock;
-    Vector3 eye, target, up, fog_color;
+    Vector3 eye, target, up, fog_color, light_direction;
     Fog fog;
+    Light light;
     float aspect;
 
     eye = vector3_make(CAMERA_X, CAMERA_Y, CAMERA_Z);
@@ -105,6 +112,9 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float
 
     fog_color = color_unpack(FB_CLEAR_COLOR);
     fog = fog_make(fog_color, FOG_START, FOG_END);
+
+    light_direction = vector3_make(LIGHT_DIR_X, LIGHT_DIR_Y, LIGHT_DIR_Z);
+    light = light_make(light_direction, LIGHT_AMBIENT);
 
     framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
     aspect = (float)fb->w / (float)fb->h;
@@ -115,16 +125,19 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float
     view = matrix4_look_at(eye, target, up);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 
-    draw_mesh(fb, mesh, texture, &fog, model, view, projection);
+    draw_mesh(fb, mesh, texture, &fog, &light, model, view, projection);
 }
 
-void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, const Fog *fog, Matrix4 model,
-               Matrix4 view, Matrix4 projection)
+void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, const Fog *fog,
+               const Light *light, Matrix4 model, Matrix4 view, Matrix4 projection)
 {
     Matrix4 mvp;
     ClipVertex corners[3];
     ClipVertex clipped[4];
     MeshTriangle triangle;
+    Vector3 p0, p1, p2, edge1, edge2, normal;
+    Vector4 normal_w;
+    float brightness;
     int i, j, count, count_reduced;
 
     mvp = matrix4_multiply(projection, matrix4_multiply(view, model));
@@ -132,6 +145,20 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, const 
     for (i = 0; i < mesh->triangle_count; i++)
     {
         triangle = mesh->triangles[i];
+
+        p0 = mesh->vertices[triangle.a].position;
+        p1 = mesh->vertices[triangle.b].position;
+        p2 = mesh->vertices[triangle.c].position;
+
+        edge1 = vector3_sub(p1, p0);
+        edge2 = vector3_sub(p2, p0);
+        normal = vector3_cross(edge1, edge2);
+        normal_w = vector4_make(normal.x, normal.y, normal.z, 0.0f);
+        normal_w = matrix4_multiply_vector4(model, normal_w);
+        normal = vector3_make(normal_w.x, normal_w.y, normal_w.z);
+        normal = vector3_normalize(normal);
+
+        brightness = light_brightness(light, normal);
 
         corners[0] = draw_make_clip_vertex(mvp, mesh->vertices[triangle.a]);
         corners[1] = draw_make_clip_vertex(mvp, mesh->vertices[triangle.b]);
@@ -142,7 +169,7 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, const 
 
         for (j = 1; j < count_reduced; j++)
         {
-            draw_emit_triangle(fb, texture, fog, clipped[0], clipped[j],
+            draw_emit_triangle(fb, texture, fog, brightness, clipped[0], clipped[j],
                                clipped[j + 1], triangle.color);
         }
     }

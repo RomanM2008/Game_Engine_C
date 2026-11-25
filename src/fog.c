@@ -1,6 +1,6 @@
 #include "fog.h"
 
-#include "math.h"
+#include <math.h>
 
 static float fog_visibility(const Fog *fog, float w)
 {

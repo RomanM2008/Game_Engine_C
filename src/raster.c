@@ -55,7 +55,7 @@ RasterVertex raster_vertex_from_clip(Vector4 clip, int width, int height, uint32
 }
 
 void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, const Fog *fog,
-                          RasterVertex v0, RasterVertex v1, RasterVertex v2)
+                          float brightness, RasterVertex v0, RasterVertex v1, RasterVertex v2)
 {
     Vector3 uv_over_w0, uv_over_w1, uv_over_w2;
     Vector3 interpolated;
@@ -115,6 +115,7 @@ void raster_draw_triangle(FrameBuffer *fb, const Texture *texture, const Fog *fo
                         v = interpolated.y * pixel_w;
                         texel_color = texture_sample(texture, u, v);
                         rgb = color_unpack(texel_color);
+                        rgb = vector3_scale(rgb, brightness);
                         rgb = fog_apply(fog, rgb, pixel_w);
                         final_color = color_pack(rgb);
                         framebuffer_put_pixel(fb, x, y, final_color);
