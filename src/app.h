@@ -6,6 +6,7 @@
 #include "fps_counter.h"
 #include "mesh.h"
 #include "texture.h"
+#include "input.h"
 
 typedef struct
 {
@@ -20,6 +21,7 @@ typedef struct
     float tilt;                             // for test (temp)
     Texture texture;                        // for test (temp)
     Camera camera;                          // for test (temp)
+    Input input;
     int running;
 } App;
 

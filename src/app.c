@@ -10,7 +10,7 @@
 #define INIT_RENDER_WIDTH 640
 #define INIT_RENDER_HEIGHT 360
 
-#define ROTATION_SPEED 1.0f
+#define ROTATION_SPEED 0.0f
 #define TILT_AMPLITUDE 0.4f
 #define TILT_FREQUENCY 0.7f
 #define CHECKER_SIZE 64
@@ -23,6 +23,8 @@
 #define CAMERA_START_Z 4.0f
 #define CAMERA_START_YAW 0.0f
 #define CAMERA_START_PITCH (-0.3588f)
+#define MOUSE_SENSITIVITY 0.0025f
+#define MOVE_SPEED 3.0f
 
 // returns 1 if success and 0 if fails
 // app must be after memset
@@ -84,6 +86,11 @@ int app_init(App *app)
             printf("Window could not be created! SDL_Error: %s\n", SDL_GetError());
             is_valid = 0;
         }
+    }
+
+    if (is_valid)
+    {
+        is_valid = input_init(&app->input);
     }
 
     if (is_valid)
@@ -153,6 +160,7 @@ void app_shutdown(App *app)
     framebuffer_shutdown(&app->fb);
     mesh_shutdown(&app->mesh);
     texture_shutdown(&app->texture);
+    input_shutdown(&app->input);
     if (app->frame_texture) SDL_DestroyTexture(app->frame_texture);
     if (app->renderer) SDL_DestroyRenderer(app->renderer);
     if (app->window) SDL_DestroyWindow(app->window);
@@ -161,15 +169,11 @@ void app_shutdown(App *app)
 
 static void app_handle_events(App *app)
 {
-    SDL_Event event;
+    input_poll(&app->input);
 
-    while (SDL_PollEvent(&event))
+    if (app->input.is_quit_requested)
     {
-        if (event.type == SDL_QUIT || (event.type == SDL_KEYDOWN &&
-            event.key.keysym.sym == SDLK_ESCAPE))
-        {
-            app->running = 0;
-        }
+        app->running = 0;
     }
 }
 
@@ -192,6 +196,16 @@ static void app_set_title(const App *app, float fps)
 
 static void app_update(App *app, float delta_time)
 {
+    float delta_yaw, delta_pitch, step_forward, step_right;
+
+    delta_yaw = -app->input.look_dx * MOUSE_SENSITIVITY;
+    delta_pitch = -app->input.look_dy * MOUSE_SENSITIVITY;
+
+    camera_look(&app->camera, delta_yaw, delta_pitch);
+    step_forward = app->input.move_forward * MOVE_SPEED * delta_time;
+    step_right = app->input.move_right * MOVE_SPEED * delta_time;
+    camera_move(&app->camera, step_forward, step_right);
+
     app->angle += delta_time * ROTATION_SPEED;
     app->tilt = TILT_AMPLITUDE * sinf(app->angle * TILT_FREQUENCY);
 }
