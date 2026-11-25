@@ -133,3 +133,12 @@ Vector3 vector3_normalize(Vector3 v)
 
     return normalized;
 }
+
+Vector3 vector3_lerp(Vector3 a, Vector3 b, float t)
+{
+    Vector3 lerp;
+
+    lerp = vector3_make(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y), a.z + t * (b.z - a.z));
+
+    return lerp;
+}

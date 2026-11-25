@@ -1,10 +1,12 @@
 #include "draw.h"
 
+#include "color.h"
 #include "framebuffer.h"
 #include "mesh.h"
 #include "raster.h"
 #include "texture.h"
 #include "clip.h"
+#include "fog.h"
 
 #define FOV_Y 1.0472f // 60 degrees in radians
 #define NEAR_PLANE 0.1f
@@ -18,6 +20,8 @@
 #define UP_X 0.0f
 #define UP_Y 1.0f
 #define UP_Z 0.0f
+#define FOG_START 100.0f
+#define FOG_END 200.0f
 
 static Vector4 draw_transform_vertex(Matrix4 mvp, Vector3 position)
 {
@@ -55,8 +59,8 @@ static ClipVertex draw_make_clip_vertex(Matrix4 mvp, MeshVertex mesh_vertex)
     return clip;
 }
 
-static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, ClipVertex a,
-                               ClipVertex b, ClipVertex c, uint32_t color)
+static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, const Fog *fog,
+                               ClipVertex a, ClipVertex b, ClipVertex c, uint32_t color)
 {
     RasterVertex v0, v1, v2;
     float area;
@@ -69,7 +73,7 @@ static void draw_emit_triangle(FrameBuffer *fb, const Texture *texture, ClipVert
 
     if (draw_is_front_facing(area))
     {
-        raster_draw_triangle(fb, texture, v0, v1, v2);
+        raster_draw_triangle(fb, texture, fog, v0, v1, v2);
     }
 }
 
@@ -91,12 +95,16 @@ void draw_test_gradient(FrameBuffer *fb)
 void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float angle, float tilt)
 {
     Matrix4 model, view, projection, spin, rock;
-    Vector3 eye, target, up;
+    Vector3 eye, target, up, fog_color;
+    Fog fog;
     float aspect;
 
     eye = vector3_make(CAMERA_X, CAMERA_Y, CAMERA_Z);
     target = vector3_make(TARGET_X, TARGET_Y, TARGET_Z);
     up = vector3_make(UP_X, UP_Y, UP_Z);
+
+    fog_color = color_unpack(FB_CLEAR_COLOR);
+    fog = fog_make(fog_color, FOG_START, FOG_END);
 
     framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
     aspect = (float)fb->w / (float)fb->h;
@@ -107,10 +115,10 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, float
     view = matrix4_look_at(eye, target, up);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 
-    draw_mesh(fb, mesh, texture, model, view, projection);
+    draw_mesh(fb, mesh, texture, &fog, model, view, projection);
 }
 
-void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, Matrix4 model,
+void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, const Fog *fog, Matrix4 model,
                Matrix4 view, Matrix4 projection)
 {
     Matrix4 mvp;
@@ -134,7 +142,7 @@ void draw_mesh(FrameBuffer *fb, const Mesh *mesh, const Texture *texture, Matrix
 
         for (j = 1; j < count_reduced; j++)
         {
-            draw_emit_triangle(fb, texture, clipped[0], clipped[j],
+            draw_emit_triangle(fb, texture, fog, clipped[0], clipped[j],
                                clipped[j + 1], triangle.color);
         }
     }

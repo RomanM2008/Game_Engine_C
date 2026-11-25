@@ -31,7 +31,9 @@ add_executable(Shooter
         src/texture.h
         src/texture.c
         src/clip.h
-        src/clip.c)
+        src/clip.c
+        src/fog.h
+        src/fog.c)
 
 target_include_directories(Shooter PRIVATE
         ${SDL2_INCLUDE_DIRS}

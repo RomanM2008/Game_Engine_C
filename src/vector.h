@@ -45,3 +45,7 @@ float vector3_length(Vector3 v);
 
 // returns zero vector if length of v is less than epsilon
 Vector3 vector3_normalize(Vector3 v);
+
+// a + t * (b - a)
+// t = 0 -> a, t = 1 -> b
+Vector3 vector3_lerp(Vector3 a, Vector3 b, float t);
