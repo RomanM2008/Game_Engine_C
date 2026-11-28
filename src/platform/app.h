@@ -7,6 +7,7 @@
 #include "../render/mesh.h"
 #include "../render/texture.h"
 #include "input.h"
+#include "../game/game.h"
 
 typedef struct
 {
@@ -16,9 +17,7 @@ typedef struct
     FrameBuffer fb;
     Timer timer;
     FpsCounter fps_counter;
-    Mesh mesh;                              // for test (temp)
-    Texture texture;                        // for test (temp)
-    Camera camera;                          // for test (temp)
+    Game game;
     Input input;
     int running;
 } App;

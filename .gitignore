@@ -1,5 +1,4 @@
 .idea
 cmake-build-debug
-game
 cmake-build-release
 .DS_Store

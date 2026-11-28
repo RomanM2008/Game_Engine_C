@@ -1,0 +1,116 @@
+#include "game.h"
+
+#include <stdio.h>
+
+#define TEST_TEXTURE_PATH "../assets/test_texture.png"
+#define CAMERA_START_X 5.5f
+#define CAMERA_START_Y 0.5f
+#define CAMERA_START_Z 8.5f
+#define CAMERA_START_PITCH 0.0f
+#define CAMERA_START_YAW 0.0f
+#define PILLAR_STEP 3
+#define CELL_HALF 0.5f
+#define ROOM_SIZE 10
+
+// returns 1 if success and 0 if fails
+// returns 1 if cell in x and z is a wall or a column, else 0
+static int game_is_room_wall(int x, int z)
+{
+    int is_wall;
+
+    is_wall = 0;
+
+    if (x == 0 || z == 0 || x == ROOM_SIZE - 1 || z == ROOM_SIZE - 1)
+    {
+        is_wall = 1;
+    }
+
+    if (x % PILLAR_STEP == 0 && z % PILLAR_STEP == 0)
+    {
+        is_wall = 1;
+    }
+
+    return is_wall;
+}
+
+// game must be after memset
+static int game_build_test_room(Game *game)
+{
+    Vector3 center, half_size;
+    uint32_t colors[6];
+    int x, z, i, is_valid;
+
+    is_valid = 1;
+    half_size = vector3_make(CELL_HALF, CELL_HALF, CELL_HALF);
+
+    for (i = 0; i < 6; i++)
+    {
+        colors[i] = 0xFFFFFFFFu;
+    }
+
+    if (mesh_init(&game->mesh))
+    {
+        for (z = 0; z < ROOM_SIZE && is_valid; z++)
+        {
+            for (x = 0; x < ROOM_SIZE && is_valid; x++)
+            {
+                center = vector3_make((float)x + CELL_HALF, -CELL_HALF, (float)z + CELL_HALF);
+                if (!mesh_add_box(&game->mesh, center, half_size, colors))
+                {
+                    printf("app_build_test_room: could not add box\n");
+                    is_valid = 0;
+                }
+
+                if (is_valid  && game_is_room_wall(x, z))
+                {
+                    center = vector3_make((float)x + CELL_HALF, CELL_HALF, (float)z + CELL_HALF);
+                    if (!mesh_add_box(&game->mesh, center, half_size, colors))
+                    {
+                        printf("app_build_test_room: could not add box\n");
+                        is_valid = 0;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        is_valid = 0;
+    }
+
+    return is_valid;
+}
+
+int game_init(Game *game)
+{
+    Vector3 position;
+    int is_valid;
+
+    is_valid = 1;
+
+    is_valid = mesh_init(&game->mesh);
+
+    if (is_valid)
+    {
+        is_valid = game_build_test_room(game);
+    }
+
+    if (is_valid)
+    {
+        is_valid = texture_init_from_file(&game->texture, TEST_TEXTURE_PATH);
+    }
+
+    if (is_valid)
+    {
+        position = vector3_make(CAMERA_START_X, CAMERA_START_Y, CAMERA_START_Z);
+        game->camera = camera_make(position, CAMERA_START_YAW, CAMERA_START_PITCH);
+    }
+
+    return is_valid;
+}
+
+void game_shutdown(Game *game)
+{
+    texture_shutdown(&game->texture);
+    mesh_shutdown(&game->mesh);
+}
