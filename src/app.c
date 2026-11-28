@@ -10,9 +10,6 @@
 #define INIT_RENDER_WIDTH 640
 #define INIT_RENDER_HEIGHT 360
 
-#define ROTATION_SPEED 0.0f
-#define TILT_AMPLITUDE 0.4f
-#define TILT_FREQUENCY 0.7f
 #define CHECKER_SIZE 64
 #define CHECKER_CELL 8
 #define CHECKER_COLOR_A 0xFFAA00FF
@@ -175,8 +172,6 @@ int app_init(App *app)
         timer_init(&app->timer);
         app->camera = camera_make(position, CAMERA_START_YAW, CAMERA_START_PITCH);
         fps_counter_init(&app->fps_counter);
-        app->angle = 0.0f;
-        app->tilt = 0.0f;
         is_valid = app_build_test_room(app);
         printf("%d\n", app->mesh.triangle_count);
     }
@@ -192,7 +187,6 @@ int app_init(App *app)
 
 void app_shutdown(App *app)
 {
-    app->angle = 0.0f;
     framebuffer_shutdown(&app->fb);
     mesh_shutdown(&app->mesh);
     texture_shutdown(&app->texture);
@@ -241,9 +235,6 @@ static void app_update(App *app, float delta_time)
     step_forward = app->input.move_forward * MOVE_SPEED * delta_time;
     step_right = app->input.move_right * MOVE_SPEED * delta_time;
     camera_move(&app->camera, step_forward, step_right);
-
-    app->angle += delta_time * ROTATION_SPEED;
-    app->tilt = TILT_AMPLITUDE * sinf(app->angle * TILT_FREQUENCY);
 }
 
 void app_run(App *app)
@@ -258,7 +249,7 @@ void app_run(App *app)
 
         app_update(app, app->timer.game_delta_time);
 
-        draw_scene(&app->fb, &app->mesh, &app->texture, &app->camera, app->angle, app->tilt);
+        draw_scene(&app->fb, &app->mesh, &app->texture, &app->camera);
         app_present(app);
 
         if (fps_counter_update(&app->fps_counter, app->timer.real_delta_time))

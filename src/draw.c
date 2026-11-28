@@ -91,9 +91,9 @@ void draw_test_gradient(FrameBuffer *fb)
 }
 
 void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture,
-                const Camera *camera, float angle, float tilt)
+                const Camera *camera)
 {
-    Matrix4 model, view, projection, spin, rock;
+    Matrix4 model, view, projection;
     Vector3 fog_color, light_direction;
     Fog fog;
     Light light;
@@ -108,9 +108,7 @@ void draw_scene(FrameBuffer *fb, const Mesh *mesh, const Texture *texture,
     framebuffer_clear(fb, FB_CLEAR_COLOR, FB_CLEAR_DEPTH);
     aspect = (float)fb->w / (float)fb->h;
 
-    spin = matrix4_rotate_y(angle);
-    rock = matrix4_rotate_x(tilt);
-    model = matrix4_multiply(rock, spin);
+    model = matrix4_identity();
     view = camera_view(camera);
     projection = matrix4_perspective(FOV_Y, aspect, NEAR_PLANE, FAR_PLANE);
 

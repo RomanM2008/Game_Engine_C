@@ -17,8 +17,6 @@ typedef struct
     Timer timer;
     FpsCounter fps_counter;
     Mesh mesh;                              // for test (temp)
-    float angle;                            // for test (temp)
-    float tilt;                             // for test (temp)
     Texture texture;                        // for test (temp)
     Camera camera;                          // for test (temp)
     Input input;

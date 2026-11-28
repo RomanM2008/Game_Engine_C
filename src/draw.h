@@ -12,8 +12,7 @@ struct Camera;
 void draw_test_gradient(struct FrameBuffer *fb);
 
 void draw_scene(struct FrameBuffer *fb, const struct Mesh *mesh,
-                const struct Texture *texture, const struct Camera *camera,
-                float angle, float tilt);
+                const struct Texture *texture, const struct Camera *camera);
 
 // triangles crossing the near plane are clipped, triangles fully behind it are skipped
 // the front face is counted ccw, the back one just cw
