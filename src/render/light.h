@@ -1,6 +1,6 @@
 #pragma once
 
-#include "vector.h"
+#include "../core/vector.h"
 
 typedef struct Light
 {

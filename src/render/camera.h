@@ -1,7 +1,7 @@
 #pragma once
 
-#include "vector.h"
-#include "matrix4.h"
+#include "../core/vector.h"
+#include "../core/matrix4.h"
 
 typedef struct Camera
 {

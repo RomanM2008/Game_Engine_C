@@ -1,7 +1,7 @@
 #include "raster.h"
 
-#include "color.h"
-#include "framebuffer.h"
+#include "../core/color.h"
+#include "../core/framebuffer.h"
 #include "texture.h"
 #include "fog.h"
 

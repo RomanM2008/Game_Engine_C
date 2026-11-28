@@ -1,6 +1,6 @@
 #include "app.h"
 
-#include "draw.h"
+#include "../render/draw.h"
 
 #include <stdio.h>
 #include <SDL.h>

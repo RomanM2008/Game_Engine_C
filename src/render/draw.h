@@ -1,6 +1,6 @@
 #pragma once
 
-#include "matrix4.h"
+#include "../core/matrix4.h"
 
 struct FrameBuffer;
 struct Texture;

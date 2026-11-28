@@ -1,11 +1,11 @@
 #pragma once
 
-#include "camera.h"
+#include "../render/camera.h"
 #include "timer.h"
-#include "framebuffer.h"
+#include "../core/framebuffer.h"
 #include "fps_counter.h"
-#include "mesh.h"
-#include "texture.h"
+#include "../render/mesh.h"
+#include "../render/texture.h"
 #include "input.h"
 
 typedef struct

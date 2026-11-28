@@ -1,8 +1,8 @@
 #include "draw.h"
 
 #include "camera.h"
-#include "color.h"
-#include "framebuffer.h"
+#include "../core/color.h"
+#include "../core/framebuffer.h"
 #include "mesh.h"
 #include "raster.h"
 #include "texture.h"
