@@ -12,25 +12,27 @@
 #define CELL_HALF 0.5f
 #define ROOM_SIZE 10
 
-// returns 1 if success and 0 if fails
-// returns 1 if cell in x and z is a wall or a column, else 0
-static int game_is_room_wall(int x, int z)
+static void game_fill_test_room(Level *level)
 {
-    int is_wall;
+    int x, z;
 
-    is_wall = 0;
-
-    if (x == 0 || z == 0 || x == ROOM_SIZE - 1 || z == ROOM_SIZE - 1)
+    for (z = 0; z < level->depth; z++)
     {
-        is_wall = 1;
-    }
+        for (x = 0; x < level->width; x++)
+        {
+            level_set_cell(level, x, z, CELL_FLOOR);
 
-    if (x % PILLAR_STEP == 0 && z % PILLAR_STEP == 0)
-    {
-        is_wall = 1;
-    }
+            if (x == 0 || z == 0 || x == ROOM_SIZE - 1 || z == ROOM_SIZE - 1)
+            {
+                level_set_cell(level, x, z, CELL_BRICK);
+            }
 
-    return is_wall;
+            if (x % PILLAR_STEP == 0 && z % PILLAR_STEP == 0)
+            {
+                level_set_cell(level, x, z, CELL_METAL);
+            }
+        }
+    }
 }
 
 // game must be after memset
@@ -43,6 +45,8 @@ static int game_build_test_room(Game *game)
     is_valid = 1;
     half_size = vector3_make(CELL_HALF, CELL_HALF, CELL_HALF);
 
+    game_fill_test_room(&game->level);
+
     for (i = 0; i < 6; i++)
     {
         colors[i] = 0xFFFFFFFFu;
@@ -50,9 +54,9 @@ static int game_build_test_room(Game *game)
 
     if (mesh_init(&game->mesh))
     {
-        for (z = 0; z < ROOM_SIZE && is_valid; z++)
+        for (z = 0; z < game->level.depth && is_valid; z++)
         {
-            for (x = 0; x < ROOM_SIZE && is_valid; x++)
+            for (x = 0; x < game->level.width && is_valid; x++)
             {
                 center = vector3_make((float)x + CELL_HALF, -CELL_HALF, (float)z + CELL_HALF);
                 if (!mesh_add_box(&game->mesh, center, half_size, colors))
@@ -61,7 +65,7 @@ static int game_build_test_room(Game *game)
                     is_valid = 0;
                 }
 
-                if (is_valid  && game_is_room_wall(x, z))
+                if (is_valid && level_get_cell(&game->level, x, z) != CELL_FLOOR)
                 {
                     center = vector3_make((float)x + CELL_HALF, CELL_HALF, (float)z + CELL_HALF);
                     if (!mesh_add_box(&game->mesh, center, half_size, colors))
@@ -88,7 +92,12 @@ int game_init(Game *game)
 
     is_valid = 1;
 
-    is_valid = mesh_init(&game->mesh);
+    is_valid = level_init(&game->level, ROOM_SIZE, ROOM_SIZE);
+
+    if (is_valid)
+    {
+        is_valid = mesh_init(&game->mesh);
+    }
 
     if (is_valid)
     {
@@ -113,4 +122,5 @@ void game_shutdown(Game *game)
 {
     texture_shutdown(&game->texture);
     mesh_shutdown(&game->mesh);
+    level_shutdown(&game->level);
 }

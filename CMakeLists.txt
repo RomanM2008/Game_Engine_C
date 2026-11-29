@@ -41,7 +41,9 @@ add_executable(Shooter
         src/platform/input.h
         src/platform/input.c
         src/game/game.h
-        src/game/game.c)
+        src/game/game.c
+        src/game/level.h
+        src/game/level.c)
 
 target_include_directories(Shooter PRIVATE
         ${SDL2_INCLUDE_DIRS}

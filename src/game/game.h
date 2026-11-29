@@ -3,12 +3,14 @@
 #include "../render/camera.h"
 #include "../render/mesh.h"
 #include "../render/texture.h"
+#include "level.h"
 
 typedef struct Game
 {
     Camera camera;
     Mesh mesh;
     Texture texture;
+    Level level;
 } Game;
 
 // use memset before init
