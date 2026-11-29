@@ -76,42 +76,6 @@ static int mesh_is_vertex_index(const Mesh *mesh, int index)
     return is_valid;
 }
 
-// vertices are taken ccw
-// returns 1 or 0, if 0, in the vertices array can be left processed vertices
-// uv order: bottom-left, bottom-right, top-right, top-left
-static int mesh_add_quad(Mesh *mesh, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, uint32_t color)
-{
-    Vector2 uv0, uv1, uv2, uv3;
-    int i0, i1, i2, i3;
-    int t0, t1;
-    int is_valid;
-
-    is_valid = 0;
-
-    uv0 = vector2_make(0.0f, 1.0f);
-    uv1 = vector2_make(1.0f, 1.0f);
-    uv2 = vector2_make(1.0f, 0.0f);
-    uv3 = vector2_make(0.0f, 0.0f);
-
-    i0 = mesh_add_vertex(mesh, p0, uv0);
-    i1 = mesh_add_vertex(mesh, p1, uv1);
-    i2 = mesh_add_vertex(mesh, p2, uv2);
-    i3 = mesh_add_vertex(mesh, p3, uv3);
-
-    if (i0 != -1 && i1 != -1 && i2 != -1 && i3 != -1)
-    {
-        t0 = mesh_add_triangle(mesh, i0, i1, i2, color);
-        t1 = mesh_add_triangle(mesh, i0, i2, i3, color);
-
-        if (t0 != -1 && t1 != -1)
-        {
-            is_valid = 1;
-        }
-    }
-
-    return is_valid;
-}
-
 void mesh_shutdown(Mesh *mesh)
 {
     if (mesh != NULL)
@@ -212,6 +176,39 @@ int mesh_add_triangle(Mesh *mesh, int a, int b, int c, uint32_t color)
     }
 
     return index;
+}
+
+int mesh_add_quad(Mesh *mesh, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, uint32_t color)
+{
+    Vector2 uv0, uv1, uv2, uv3;
+    int i0, i1, i2, i3;
+    int t0, t1;
+    int is_valid;
+
+    is_valid = 0;
+
+    uv0 = vector2_make(0.0f, 1.0f);
+    uv1 = vector2_make(1.0f, 1.0f);
+    uv2 = vector2_make(1.0f, 0.0f);
+    uv3 = vector2_make(0.0f, 0.0f);
+
+    i0 = mesh_add_vertex(mesh, p0, uv0);
+    i1 = mesh_add_vertex(mesh, p1, uv1);
+    i2 = mesh_add_vertex(mesh, p2, uv2);
+    i3 = mesh_add_vertex(mesh, p3, uv3);
+
+    if (i0 != -1 && i1 != -1 && i2 != -1 && i3 != -1)
+    {
+        t0 = mesh_add_triangle(mesh, i0, i1, i2, color);
+        t1 = mesh_add_triangle(mesh, i0, i2, i3, color);
+
+        if (t0 != -1 && t1 != -1)
+        {
+            is_valid = 1;
+        }
+    }
+
+    return is_valid;
 }
 
 int mesh_add_box(Mesh *mesh, Vector3 center, Vector3 half_size, const uint32_t colors[6])

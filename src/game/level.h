@@ -6,6 +6,8 @@
 #define CELL_BRICK 1
 #define CELL_METAL 2
 
+struct Mesh;
+
 typedef struct Level
 {
     int width;
@@ -31,3 +33,7 @@ void level_set_cell(Level *level, int x, int z, int cell);
 // returns 1 if all cells touched by the square are CELL_FLOOR
 // radius must be [0, 0.5)
 int level_is_walkable(const Level *level, float x, float z, float radius);
+
+// mesh is already initialized
+// returns 1 if success, 0 if fail
+int level_build_mesh(const Level *level, struct Mesh *mesh);

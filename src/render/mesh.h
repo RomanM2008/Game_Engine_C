@@ -47,6 +47,11 @@ int mesh_add_vertex(Mesh *mesh, Vector3 position, Vector2 uv);
 // mesh must be initialized
 int mesh_add_triangle(Mesh *mesh, int a, int b, int c, uint32_t color);
 
+// vertices are taken ccw
+// returns 1 or 0, if 0, in the vertices array can be left processed vertices
+// uv order: bottom-left, bottom-right, top-right, top-left
+int mesh_add_quad(Mesh *mesh, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, uint32_t color);
+
 // half_size must be > 0 for all axis
 // mesh must be initialized
 // every face has 4 vertices so there is 24 vertices for all box

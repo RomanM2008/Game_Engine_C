@@ -1,7 +1,5 @@
 #include "game.h"
 
-#include <stdio.h>
-
 #define TEST_TEXTURE_PATH "../assets/test_texture.png"
 #define CAMERA_START_X 5.5f
 #define CAMERA_START_Y 0.5f
@@ -9,7 +7,6 @@
 #define CAMERA_START_PITCH 0.0f
 #define CAMERA_START_YAW 0.0f
 #define PILLAR_STEP 3
-#define CELL_HALF 0.5f
 #define ROOM_SIZE 10
 #define PLAYER_RADIUS 0.25f
 
@@ -36,64 +33,17 @@ static void game_fill_test_room(Level *level)
     }
 }
 
-// game must be after memset
-static int game_build_test_room(Game *game)
-{
-    Vector3 center, half_size;
-    uint32_t colors[6];
-    int x, z, i, is_valid;
-
-    is_valid = 1;
-    half_size = vector3_make(CELL_HALF, CELL_HALF, CELL_HALF);
-
-    game_fill_test_room(&game->level);
-
-    for (i = 0; i < 6; i++)
-    {
-        colors[i] = 0xFFFFFFFFu;
-    }
-
-    if (mesh_init(&game->mesh))
-    {
-        for (z = 0; z < game->level.depth && is_valid; z++)
-        {
-            for (x = 0; x < game->level.width && is_valid; x++)
-            {
-                center = vector3_make((float)x + CELL_HALF, -CELL_HALF, (float)z + CELL_HALF);
-                if (!mesh_add_box(&game->mesh, center, half_size, colors))
-                {
-                    printf("app_build_test_room: could not add box\n");
-                    is_valid = 0;
-                }
-
-                if (is_valid && level_get_cell(&game->level, x, z) != CELL_FLOOR)
-                {
-                    center = vector3_make((float)x + CELL_HALF, CELL_HALF, (float)z + CELL_HALF);
-                    if (!mesh_add_box(&game->mesh, center, half_size, colors))
-                    {
-                        printf("app_build_test_room: could not add box\n");
-                        is_valid = 0;
-                    }
-                }
-            }
-        }
-    }
-    else
-    {
-        is_valid = 0;
-    }
-
-    return is_valid;
-}
-
 int game_init(Game *game)
 {
     Vector3 position;
     int is_valid;
 
-    is_valid = 1;
-
     is_valid = level_init(&game->level, ROOM_SIZE, ROOM_SIZE);
+
+    if (is_valid)
+    {
+        game_fill_test_room(&game->level);
+    }
 
     if (is_valid)
     {
@@ -102,7 +52,7 @@ int game_init(Game *game)
 
     if (is_valid)
     {
-        is_valid = game_build_test_room(game);
+        is_valid = level_build_mesh(&game->level, &game->mesh);
     }
 
     if (is_valid)
