@@ -11,6 +11,7 @@
 #define PILLAR_STEP 3
 #define CELL_HALF 0.5f
 #define ROOM_SIZE 10
+#define PLAYER_RADIUS 0.25f
 
 static void game_fill_test_room(Level *level)
 {
@@ -123,4 +124,26 @@ void game_shutdown(Game *game)
     texture_shutdown(&game->texture);
     mesh_shutdown(&game->mesh);
     level_shutdown(&game->level);
+}
+
+void game_update(Game *game, float forward_amount, float right_amount, float delta_yaw, float delta_pitch)
+{
+    Vector3 old_position, new_position;
+
+    camera_look(&game->camera, delta_yaw, delta_pitch);
+    old_position = game->camera.position;
+
+    camera_move(&game->camera, forward_amount, right_amount);
+    new_position = game->camera.position;
+    game->camera.position = old_position;
+
+    if (level_is_walkable(&game->level, new_position.x, old_position.z, PLAYER_RADIUS))
+    {
+        game->camera.position.x = new_position.x;
+    }
+
+    if (level_is_walkable(&game->level, game->camera.position.x, new_position.z, PLAYER_RADIUS))
+    {
+        game->camera.position.z = new_position.z;
+    }
 }

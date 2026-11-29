@@ -146,10 +146,9 @@ static void app_update(App *app, float delta_time)
     delta_yaw = -app->input.look_dx * MOUSE_SENSITIVITY;
     delta_pitch = -app->input.look_dy * MOUSE_SENSITIVITY;
 
-    camera_look(&app->game.camera, delta_yaw, delta_pitch);
     step_forward = app->input.move_forward * MOVE_SPEED * delta_time;
     step_right = app->input.move_right * MOVE_SPEED * delta_time;
-    camera_move(&app->game.camera, step_forward, step_right);
+    game_update(&app->game, step_forward, step_right, delta_yaw, delta_pitch);
 }
 
 void app_run(App *app)

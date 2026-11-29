@@ -26,3 +26,8 @@ void level_shutdown(Level *level);
 int level_get_cell(const Level *level, int x, int z);
 
 void level_set_cell(Level *level, int x, int z, int cell);
+
+// x and z are world coords. cell (i, j) takes place [i, i+1) in x and [j, j+1) in z
+// returns 1 if all cells touched by the square are CELL_FLOOR
+// radius must be [0, 0.5)
+int level_is_walkable(const Level *level, float x, float z, float radius);

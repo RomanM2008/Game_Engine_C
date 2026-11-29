@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 int level_init(Level *level, int width, int depth)
 {
@@ -58,4 +59,25 @@ void level_set_cell(Level *level, int x, int z, int cell)
     {
         level->cells[z * level->width + x] = cell;
     }
+}
+
+int level_is_walkable(const Level *level, float x, float z, float radius)
+{
+    int is_walkable, min_x, max_x, min_z, max_z;
+
+    is_walkable = 1;
+    min_x = (int)floorf(x - radius);
+    max_x = (int)floorf(x + radius);
+    min_z = (int)floorf(z - radius);
+    max_z = (int)floorf(z + radius);
+
+    if (level_get_cell(level, min_x, min_z) != CELL_FLOOR ||
+        level_get_cell(level, min_x, max_z) != CELL_FLOOR ||
+        level_get_cell(level, max_x, min_z) != CELL_FLOOR ||
+        level_get_cell(level, max_x, max_z) != CELL_FLOOR)
+    {
+        is_walkable = 0;
+    }
+
+    return is_walkable;
 }

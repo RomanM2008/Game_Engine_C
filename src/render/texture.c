@@ -118,8 +118,8 @@ uint32_t texture_sample(const Texture *texture, float u, float v)
     u = u - floorf(u);
     v = v - floorf(v);
 
-    x = (int)(u * texture->w);
-    y = (int)(v * texture->h);
+    x = (int)(u * (float)texture->w);
+    y = (int)(v * (float)texture->h);
 
     if (x >= texture->w)
     {

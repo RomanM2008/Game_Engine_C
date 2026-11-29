@@ -1,11 +1,8 @@
 #pragma once
 
-#include "../render/camera.h"
 #include "timer.h"
 #include "../core/framebuffer.h"
 #include "fps_counter.h"
-#include "../render/mesh.h"
-#include "../render/texture.h"
 #include "input.h"
 #include "../game/game.h"
 

@@ -19,3 +19,7 @@ int game_init(Game *game);
 
 // works correctly on partly inited object
 void game_shutdown(Game *game);
+
+// angle in radians
+// forward_amount and right_amount are the distance per frame
+void game_update(Game *game, float forward_amount, float right_amount, float delta_yaw, float delta_pitch);
